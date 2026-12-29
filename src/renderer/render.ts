@@ -1,6 +1,6 @@
-import { escapeXml, wrap, type FontWeight } from "./text";
-import { stateAt, type FrameState } from "./timeline";
-import type { DecisionAction, Layout, Point, Rect, Relation, Scene, SceneElement, TextAction } from "./types";
+import { escapeXml, wrap, type FontWeight } from "./text.ts";
+import { stateAt, type FrameState } from "./timeline.ts";
+import type { DecisionAction, Layout, Point, Rect, Relation, Scene, SceneElement, TextAction } from "./types.ts";
 
 export interface RenderOptions {
   /** Replaces fades by hard cuts and the moving flow dot by a highlighted arrow. */

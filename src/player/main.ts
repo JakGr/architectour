@@ -2,9 +2,9 @@ import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-700.css";
 import layoutJson from "../../examples/payment-retry/layout.json";
 import sceneJson from "../../examples/payment-retry/scene.json";
-import { render } from "../renderer/render";
-import { totalDuration } from "../renderer/timeline";
-import { validate } from "../renderer/validate";
+import { render } from "../renderer/render.ts";
+import { totalDuration } from "../renderer/timeline.ts";
+import { validate } from "../renderer/validate.ts";
 
 const { scene, layout } = validate(sceneJson, layoutJson);
 const total = totalDuration(scene);

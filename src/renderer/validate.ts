@@ -1,4 +1,4 @@
-import type { Layout, Scene } from "./types";
+import type { Layout, Scene } from "./types.ts";
 
 const KINDS = ["component", "database", "queue", "external"];
 const TARGET_ACTIONS = ["show", "dim", "highlight", "flow", "fail"];

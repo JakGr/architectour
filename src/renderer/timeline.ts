@@ -1,4 +1,4 @@
-import type { DecisionAction, Scene, SceneStep, TextAction } from "./types";
+import type { DecisionAction, Scene, SceneStep, TextAction } from "./types.ts";
 
 const FADE = 0.4;
 const TEXT_FADE = 0.25;

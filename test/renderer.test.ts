@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import layoutJson from "../examples/payment-retry/layout.json";
 import sceneJson from "../examples/payment-retry/scene.json";
-import { calloutBox, render } from "../src/renderer/render";
-import { measure, wrap } from "../src/renderer/text";
-import { stateAt, totalDuration } from "../src/renderer/timeline";
-import type { Scene } from "../src/renderer/types";
-import { validate } from "../src/renderer/validate";
+import { calloutBox, render } from "../src/renderer/render.ts";
+import { measure, wrap } from "../src/renderer/text.ts";
+import { stateAt, totalDuration } from "../src/renderer/timeline.ts";
+import type { Scene } from "../src/renderer/types.ts";
+import { validate } from "../src/renderer/validate.ts";
 
 const { scene, layout } = validate(sceneJson, layoutJson);
 const total = totalDuration(scene);

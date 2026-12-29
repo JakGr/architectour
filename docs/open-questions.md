@@ -7,7 +7,7 @@ IDs O1 to O17 match the [concept](../Architecture-Tour-Design-Decisions.md), sec
 | ID | Question | Notes |
 |---|---|---|
 | O12 | Layout engine for the one-time feature layout? | ELK, dagre, D2 engines; not compared yet |
-| O13 | Where does the export run, locally or in the cloud? | Check that ffmpeg and a browser for SVG rendering are available |
+| O13 | Where does the export run, locally or in the cloud? | The prototype exports locally with Edge and ffmpeg (M2). Open for end users |
 | O14 | Resolution, frame rate, font, colours, accessibility? | Contrast and subtitle size matter |
 
 ## Needed for the extraction spike

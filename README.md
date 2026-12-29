@@ -2,15 +2,16 @@
 
 Turns the architecture of an existing codebase into short, animated explanations, so people can understand and keep working on code they did not write (AI-generated or human-written).
 
-**Status:** first prototype in progress. The renderer and browser player work (M1); there is no MP4 export or code extraction yet.
+**Status:** first prototype in progress. The browser player (M1) and the MP4 export (M2) work; there is no code extraction yet.
 
-## Run the player
+## Run it
 
-Needs Node.js.
+Needs Node.js. The export also needs Microsoft Edge, and ffmpeg on the PATH.
 
 ```
 npm install
 npm run dev     # starts a local server; open the printed address
+npm run export  # writes out/payment-retry.mp4, without a server
 npm test
 ```
 

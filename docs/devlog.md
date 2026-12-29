@@ -2,6 +2,22 @@
 
 Newest entry first.
 
+## 2026-12-29: M2, MP4 export
+
+**Done**
+- `npm run export` turns the payment retry scene into a 45 second MP4 (1920x1080, 30 fps, about 1.1 MB). It uses the installed Edge and ffmpeg, and no web server.
+- Compared six decoded video frames with fresh renderings: SSIM is at least 0.996.
+- Checked that a missing ffmpeg and a broken scene stop the export with a clear message and leave no video behind.
+
+**Learned**
+- Only 356 of the 1350 frames differ, so identical frames are rendered once. The export took about 24 seconds.
+- Node.js runs our TypeScript directly if imports have file extensions, so the export needs no build step.
+- ffmpeg was already installed, only missing from the PATH of the tool session.
+
+**Next**
+- Show the video to a few people before investing in M5 and M6 (see the risks in the plan).
+- M3: sample repo and extractor.
+
 ## 2026-12-29: Failed calls
 
 **Done**

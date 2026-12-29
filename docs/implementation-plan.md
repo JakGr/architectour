@@ -34,6 +34,8 @@ handwritten scene.json ------------------+                                      
 
 ### M2: MP4 export
 
+**Status:** done, 2026-12-29. Frames are piped to ffmpeg instead of saved as PNG files.
+
 - A script renders each frame in the installed Edge, saves PNGs and calls ffmpeg.
 - Start with 1920x1080 at 30 fps, about 1350 frames for 45 seconds.
 

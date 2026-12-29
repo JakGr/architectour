@@ -1,4 +1,4 @@
-import { FONT_WIDTHS } from "./font-metrics";
+import { FONT_WIDTHS } from "./font-metrics.ts";
 
 export type FontWeight = 400 | 700;
 
