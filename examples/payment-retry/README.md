@@ -31,6 +31,7 @@ In the scene the queue delivers to the worker. In the code the worker asks the q
 - `scenes` run one after another. `duration` and `at` are in seconds; `at` is relative to the start of the scene.
 - `actions` use a small effect vocabulary: `show`, `dim`, `highlight`, `flow`, `fail`, `text`, `decision`. `targets` are element or relation IDs.
 - A relation appears together with its two elements, unless a `show` action names it.
+- The `source` of a decision quotes the comment or Markdown file where a person wrote down the reason. Drafts by an LLM must have one, and the checker looks for the quote.
 - Highlights and dimming last until the end of the scene. Shown elements stay visible.
 - `fail` is a call without a successful result, for example a timeout. The call still travels to its target, because it may have arrived; then the relation is marked as failed until it is used again or the scene ends.
 - A text stays visible until the next text or the end of the scene.

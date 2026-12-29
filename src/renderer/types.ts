@@ -48,6 +48,8 @@ export interface DecisionAction extends TimedAction {
   alternative: string;
   reason: string;
   anchor?: string;
+  /** Where a person wrote down the reason. "file" is relative to the scene, "quote" is word for word. */
+  source?: { file: string; quote: string };
 }
 
 export type Action = TargetAction | TextAction | DecisionAction;

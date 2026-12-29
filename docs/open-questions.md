@@ -30,7 +30,7 @@ IDs O1 to O17 match the [concept](../Architecture-Tour-Design-Decisions.md), sec
 |---|---|---|
 | O8 | Source of scenes? | Static call hierarchies/tests, runtime traces, or AI suggestion with verification |
 | O9 | Source of the target state? | ADRs, ArchUnit rules, Structurizr |
-| O10 | How do design decisions get into scenes? | ADRs, comments/commits, manual overlay, or LLM draft with approval |
+| O10 | How do design decisions get into scenes? | ADRs, comments/commits, manual overlay, or LLM draft with approval. The prototype uses LLM drafts that quote a comment or Markdown file, plus approval (M6) |
 | O18 | How do overlay references survive refactoring? | Follows from [ADR 0001](decisions/0001-derive-structure-from-code.md) |
 
 ## Later

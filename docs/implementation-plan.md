@@ -74,6 +74,8 @@ handwritten scene.json ------------------+                                      
 
 ### M6: Scene drafts by an LLM
 
+**Status:** built, 2026-12-29. A draft became a video without manual steps; no draft has been approved by a person yet.
+
 - The LLM drafts `scene.json` from `model.json` and existing ADRs or docs. The checker validates it, a person approves the rationale.
 
 **Done when** an approved draft becomes a video without writing the scene by hand.

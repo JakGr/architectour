@@ -2,6 +2,24 @@
 
 Newest entry first.
 
+## 2026-12-29: M6, scene drafts by Claude
+
+**Done**
+- Accepted ADR 0012: drafts come from the Claude Code CLI.
+- `npm run draft` sends the model and the code to Claude, checks the answer and returns problems up to two times. Then it exports a video marked as draft.
+- Every decision in a draft must quote a comment or Markdown file. The checker looks for the quote, so rationale cannot be invented without notice.
+- `npm run approve` shows all texts to a person and only then replaces `scene.json`. It refuses to run without a terminal.
+- First real run: a scene about the rate limit of p-queue passed at the first attempt, in about one minute including the video.
+
+**Learned**
+- One run says little about reliability. The repair loop has only been tested with prepared answers.
+- The checks cannot tell whether a sentence is true or whether a decision sums up its quote correctly. That remains the task of the person who approves.
+- A folder holds one scene, so approving a second topic replaces the first.
+
+**Next**
+- Have people review drafts and watch the videos.
+- Try more repos and topics, and count how often the check rejects a draft.
+
 ## 2026-12-29: p-queue, a repo we did not write (M5, second part)
 
 **Done**

@@ -2,7 +2,7 @@
 
 Turns the architecture of an existing codebase into short, animated explanations, so people can understand and keep working on code they did not write (AI-generated or human-written).
 
-**Status:** first prototype in progress. The browser player (M1), the MP4 export (M2), the extractor for TypeScript (M3), the checker (M4) and the automatic layout (M5) work.
+**Status:** first prototype in progress. The browser player (M1), the MP4 export (M2), the extractor for TypeScript (M3), the checker (M4), the automatic layout (M5) and scene drafts by Claude (M6) work.
 
 ## Run it
 
@@ -18,6 +18,17 @@ npm test
 
 npm run export -- examples/p-queue   # check and export take the folder of a scene
 ```
+
+### Let Claude draft a scene
+
+Needs [Claude Code](https://claude.com/claude-code) with a login. **This sends the code to Anthropic.** Put a TypeScript project into `<folder>/code`, with its `tsconfig.json`.
+
+```
+npm run draft -- <folder> "<topic>"   # writes scene.draft.json and out/<name>.draft.mp4
+npm run approve -- <folder>           # shows all texts; turns the draft into scene.json if you agree
+```
+
+Approving replaces an existing `scene.json`.
 
 ## Documentation
 

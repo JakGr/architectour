@@ -68,7 +68,11 @@
           "at": 0.5, "type": "decision", "anchor": "pqueue",
           "choice": "Start the task, then emit the event",
           "alternative": "Emit the event first",
-          "reason": "A listener could otherwise start a second task past the limit."
+          "reason": "A listener could otherwise start a second task past the limit.",
+          "source": {
+            "file": "code/source/index.ts",
+            "quote": "Emitting first let a listener start a second task past the limit."
+          }
         }
       ]
     },
@@ -82,7 +86,11 @@
           "at": 0.5, "type": "decision", "anchor": "priority",
           "choice": "Move a start index past taken tasks",
           "alternative": "Remove each task from the array",
-          "reason": "Taking the next task stays cheap, even in long queues."
+          "reason": "Taking the next task stays cheap, even in long queues.",
+          "source": {
+            "file": "code/source/priority-queue.ts",
+            "quote": "Only items from `#head` onward are live, which keeps repeated dequeues amortized O(1)."
+          }
         }
       ]
     },
