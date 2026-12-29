@@ -87,7 +87,11 @@ function placeCallouts(scene: Scene, placed: Placed): { layout: Layout; cost: nu
     byAnchor.set(action.anchor, [...(byAnchor.get(action.anchor) ?? []), action]);
   }
   const paths = scene.relations.map((relation) => samples(edgePath(relation, placed)));
-  const labels = scene.relations.map((relation) => placed.edges[relation.id]!.label);
+  const labels = scene.relations.map(({ id, label = "" }): Rect => {
+    const { x, y } = placed.edges[id]!.label;
+    const width = measure(label, 26, 400);
+    return { x: x - width / 2, y: y - 15, width, height: 30 };
+  });
 
   const callouts: Record<string, CalloutSlot> = {};
   let defaultCallout: CalloutSlot = { x: MARGIN, y: TITLE_HEIGHT, width: 1000 };
@@ -107,7 +111,7 @@ function findSlot(
   anchor: string | undefined,
   actions: Callout[],
   paths: Point[][],
-  labels: Point[],
+  labels: Rect[],
 ): { slot: CalloutSlot; cost: number } | undefined {
   const obstacles = Object.values(placed.nodes);
   const others = Object.entries(placed.nodes)
@@ -125,8 +129,8 @@ function findSlot(
         if (obstacles.some((o) => overlaps(rect, o, CALLOUT_GAP))) continue;
         // Covering an arrow is allowed, but only if there is no better place.
         const covered = paths.flat().filter((p) => contains(rect, p, 10)).length;
-        const coveredLabels = labels.filter((p) => contains(rect, p, 40)).length;
-        let cost = covered * 40 + coveredLabels * 400;
+        const coveredLabels = labels.filter((label) => overlaps(rect, label, 10)).length;
+        let cost = covered * 40 + coveredLabels * 5000;
         if (target) {
           const from = middle(rect);
           const to = middle(target);
@@ -134,7 +138,7 @@ function findSlot(
           if (others.some((o) => pointer.some((p) => contains(o, p, 0)))) continue;
           const crossed = pointer.filter((p) => !contains(rect, p, 0) && !contains(target, p, 0));
           cost += gapBetween(rect, target) + Math.hypot(from.x - to.x, from.y - to.y) / 4;
-          cost += crossed.filter((p) => labels.some((l) => Math.hypot(l.x - p.x, l.y - p.y) < 60)).length * 150;
+          cost += crossed.filter((p) => labels.some((label) => contains(label, p, 15))).length * 400;
         } else {
           // A text without an anchor belongs to the whole picture: centred, close to the bottom.
           cost += Math.abs(x + width / 2 - placed.width / 2) + (placed.height - y - height);
