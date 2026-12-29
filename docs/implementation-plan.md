@@ -1,6 +1,6 @@
 # Implementation Plan
 
-**Status:** proposed, 2026-12-29. Technical choices below are recommendations until confirmed.
+**Status:** M1 to M6 are built, 2026-12-29. Confirmed technical choices are recorded in the [ADRs](decisions/README.md); the others below are recommendations that the prototype follows.
 
 ## Next steps
 
@@ -26,7 +26,7 @@ The prototype should answer two questions:
 ```
 code repo --> extractor --> model.json --+
                                          +--> checker --> layout --> renderer(t) --> player (browser)
-handwritten scene.json ------------------+                                      \-> frames --> MP4
+scene (drafted by Claude or handwritten) +                                      \-> frames --> MP4
 ```
 
 ## Milestones
@@ -109,6 +109,8 @@ Setup needed: Node.js for M1, ffmpeg for M2.
 
 ## Risks
 
+- **Drafting sends code to Anthropic.** `npm run draft` must not be used on confidential code without permission, or on files that contain passwords or keys. All other commands process the code locally.
+- **Analysed code can contain instructions for the LLM.** Claude runs without tools, so they cannot trigger actions, but they could distort the texts of a draft. The approval by a person is the safeguard.
 - **Flow direction differs from code direction.** The scene shows the queue delivering to the worker, but in code the worker may call the queue. The checker must accept a relation backed by a reversed code edge, and the scene must say so explicitly.
 - **SVG does not wrap text.** The renderer needs its own line breaking with known font widths, so we ship one fixed font.
 - **Our own sample repo is too friendly.** We write code and scene to fit each other. Only M5 shows whether the approach generalises.

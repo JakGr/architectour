@@ -2,6 +2,16 @@
 
 Newest entry first.
 
+## 2026-12-29: Security considerations
+
+**Done**
+- Went through the risks of using the tool on one's own machine and added two of them to the implementation plan: code sent to Anthropic, and instructions hidden in analysed code.
+- `npm audit` reports no known vulnerabilities.
+
+**Learned**
+- The player's server is no notable risk: it only runs on demand and listens only on 127.0.0.1.
+- This was no full security review. One is needed before others use the tool or it runs on a server.
+
 ## 2026-12-29: Player server listens only locally
 
 **Done**
