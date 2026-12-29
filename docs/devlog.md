@@ -2,6 +2,11 @@
 
 Newest entry first.
 
+## 2026-12-29: Player server listens only locally
+
+**Done**
+- Started the Vite server briefly and checked it: its only listener is 127.0.0.1:5173. The player answers there, and the server is not reachable through the network address of the machine.
+
 ## 2026-12-29: Usage guide
 
 **Done**
@@ -9,7 +14,6 @@ Newest entry first.
 
 **Not verified yet**
 - `npm run approve`: only the refusals (no terminal, not a draft file) have been tested, not the question and the approval itself.
-- The Vite server is set to 127.0.0.1, but nobody has confirmed that it listens only there.
 
 **Next**
 - Approve or reject the draft about the rate limit of p-queue.

@@ -6,7 +6,7 @@
 
 **Status:** proposed, 2026-12-29. M1 to M6 are built. The order is a recommendation.
 
-1. **Finish the open checks.** Approve or reject the rate limit draft with `npm run approve`, and confirm that the player's server listens only on 127.0.0.1.
+1. **Finish the open check.** Approve or reject the rate limit draft with `npm run approve`. This also tests the approval itself for the first time.
 2. **Show the videos to 3 to 5 developers who do not know the code.** Can they explain the feature afterwards? Is the reading time right? This answers the first question of the prototype, which no test can.
 3. **Try our own code and more repos.** Count how often the check rejects a draft and how often a person finds a wrong sentence. Only one real draft exists so far.
 4. **Fix what steps 2 and 3 show.** Known candidates: the reading direction of the layout, calls of function values, and references that break when code is renamed (O18).
