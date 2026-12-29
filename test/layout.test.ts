@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import pQueueJson from "../examples/p-queue/scene.json";
 import sceneJson from "../examples/payment-retry/scene.json";
 import { computeLayout } from "../src/layout/layout.ts";
 import { calloutHeight } from "../src/renderer/render.ts";
@@ -27,6 +28,7 @@ function sceneOf(relations: [string, string][], count: number): Scene {
 
 const scenes: Record<string, Scene> = {
   "payment retry": validate(sceneJson),
+  "p-queue": validate(pQueueJson),
   chain: sceneOf([["e0", "e1"], ["e1", "e2"], ["e2", "e3"], ["e3", "e4"]], 5),
   star: sceneOf([["e0", "e1"], ["e0", "e2"], ["e0", "e3"], ["e0", "e4"]], 5),
   "both directions": sceneOf([["e0", "e1"], ["e1", "e0"], ["e1", "e2"], ["e0", "e2"]], 3),
@@ -64,6 +66,19 @@ describe.each(Object.entries(scenes))("%s", (_, scene) => {
       expect(onCanvas(box)).toBe(true);
       expect(box.y).toBeGreaterThanOrEqual(110);
       for (const node of nodes) expect(overlap(box, node)).toBe(false);
+    }
+  });
+
+  it("keeps text boxes off the labels of arrows", () => {
+    for (const action of scene.scenes.flatMap((s) => s.actions)) {
+      if (action.type !== "text" && action.type !== "decision") continue;
+      const slot = action.anchor === undefined ? layout.defaultCallout : layout.callouts[action.anchor]!;
+      const box = { ...slot, height: calloutHeight(action, slot.width) };
+      for (const { id, label = "" } of scene.relations) {
+        const { x, y } = layout.edges[id]!.label;
+        const width = measure(label, 26, 400);
+        expect(overlap(box, { x: x - width / 2, y: y - 13, width, height: 26 }), `covers ${id}`).toBe(false);
+      }
     }
   });
 

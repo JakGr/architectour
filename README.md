@@ -2,7 +2,7 @@
 
 Turns the architecture of an existing codebase into short, animated explanations, so people can understand and keep working on code they did not write (AI-generated or human-written).
 
-**Status:** first prototype in progress. The browser player (M1), the MP4 export (M2), the extractor for TypeScript (M3) and the checker (M4) work.
+**Status:** first prototype in progress. The browser player (M1), the MP4 export (M2), the extractor for TypeScript (M3), the checker (M4) and the automatic layout (M5) work.
 
 ## Run it
 
@@ -15,6 +15,8 @@ npm run export  # writes out/payment-retry.mp4, without a server
 npm run check   # compares the scene with the sample code; the export does this too
 npm run extract # writes the system model of the sample code to out/model.json
 npm test
+
+npm run export -- examples/p-queue   # check and export take the folder of a scene
 ```
 
 ## Documentation
@@ -25,6 +27,7 @@ npm test
 | [Decisions](docs/decisions/README.md) | Architecture decision records (ADRs) |
 | [Open questions](docs/open-questions.md) | What is undecided, and what it blocks |
 | [Payment retry example](examples/payment-retry/README.md) | Invented feature with sample code and draft scene JSON |
+| [p-queue example](examples/p-queue/README.md) | Video about code we did not write |
 | [Implementation plan](docs/implementation-plan.md) | Milestones up to the first prototype and beyond |
 | [User stories](docs/user-stories.md) | Draft stories |
 | [Devlog](docs/devlog.md) | Chronological log of work and findings |

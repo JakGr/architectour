@@ -21,8 +21,8 @@ function problemsAfter(change: (scene: Scene) => void): string[] {
 const element = (scene: Scene, id: string) => scene.elements.find((e) => e.id === id)!;
 const relation = (scene: Scene, id: string) => scene.relations.find((r) => r.id === id)!;
 
-it("accepts the payment retry scene", () => {
-  expect(problemsAfter(() => {})).toEqual([]);
+it.each(["payment-retry", "p-queue"])("accepts the %s scene", (name) => {
+  expect(() => loadChecked(join("examples", name))).not.toThrow();
 });
 
 it("fails with a clear message after a class was renamed in the code", () => {

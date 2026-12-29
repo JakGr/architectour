@@ -2,6 +2,23 @@
 
 Newest entry first.
 
+## 2026-12-29: p-queue, a repo we did not write (M5, second part)
+
+**Done**
+- Wrote a 54 second scene about p-queue 10.0.0: how a task gets into the queue and which one runs next.
+- Extended the extractor: object types (`type X = { ... }`) are now nodes, and so are members with a function type.
+- Fixed the layout: text boxes now keep clear of the whole label of an arrow, not only of its centre.
+
+**Learned**
+- The goal "no changes to renderer or extractor" was met for the renderer only. PQueue calls its queue through an object type, which the extractor did not know. Without the change, two relations of the scene could not be checked.
+- Calls of function values stay invisible: that PQueue runs the task of the caller is not in the model. The scene can show it only because "Your code" is external, so that relation is unchecked.
+- Rationale can come from code comments. Both decisions in the scene do, so they need no guessing (relevant for O10).
+- The layout can put the starting point at the bottom, as here. A reading direction is not part of the scene format.
+
+**Next**
+- Show both videos to people who do not know the code.
+- M6: scene drafts by an LLM. Needs a decision on the provider and how to call it.
+
 ## 2026-12-29: Automatic layout (M5, first part)
 
 **Done**

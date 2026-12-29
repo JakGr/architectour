@@ -15,5 +15,5 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src", "test", "examples/*/code"]
+  "include": ["src", "test", "examples/payment-retry/code"]
 }

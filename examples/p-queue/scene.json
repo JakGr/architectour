@@ -1,0 +1,100 @@
+{
+  "formatVersion": "0.1",
+  "title": "p-queue: which task runs next?",
+  "code": "code/tsconfig.json",
+  "elements": [
+    { "id": "caller", "label": "Your code", "kind": "external" },
+    { "id": "pqueue", "label": "PQueue", "kind": "component", "ref": "source/index.ts#PQueue" },
+    { "id": "queue", "label": "Queue (type)", "kind": "component", "ref": "source/queue.ts#Queue" },
+    { "id": "priority", "label": "PriorityQueue", "kind": "queue", "ref": "source/priority-queue.ts#PriorityQueue" },
+    { "id": "search", "label": "lowerBound", "kind": "component", "ref": "source/lower-bound.ts#lowerBound" }
+  ],
+  "relations": [
+    { "id": "caller-pqueue", "from": "caller", "to": "pqueue", "label": "add task" },
+    { "id": "pqueue-caller", "from": "pqueue", "to": "caller", "label": "run task" },
+    {
+      "id": "pqueue-queue", "from": "pqueue", "to": "queue", "label": "enqueue",
+      "ref": { "from": "source/index.ts#PQueue.#add", "to": "source/queue.ts#Queue.enqueue" }
+    },
+    {
+      "id": "queue-pqueue", "from": "queue", "to": "pqueue", "label": "next task", "reversed": true,
+      "ref": { "from": "source/index.ts#PQueue.#startNextTask", "to": "source/queue.ts#Queue.dequeue" }
+    },
+    {
+      "id": "priority-queue", "from": "priority", "to": "queue", "label": "implements",
+      "ref": { "from": "source/priority-queue.ts#PriorityQueue", "to": "source/queue.ts#Queue", "kind": "implements" }
+    },
+    {
+      "id": "priority-search", "from": "priority", "to": "search", "label": "find position",
+      "ref": { "from": "source/priority-queue.ts#PriorityQueue.enqueue", "to": "source/lower-bound.ts#lowerBound" }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "context",
+      "duration": 6.5,
+      "actions": [
+        { "at": 0, "type": "show", "targets": ["caller", "pqueue", "queue", "priority", "search"] },
+        { "at": 0.5, "type": "text", "text": "p-queue limits how many tasks run at once. Higher priority goes first." }
+      ]
+    },
+    {
+      "id": "add",
+      "duration": 9.5,
+      "actions": [
+        { "at": 0, "type": "text", "anchor": "pqueue", "text": "A new task goes into the queue." },
+        { "at": 0, "type": "flow", "targets": ["caller-pqueue", "pqueue-queue"] },
+        { "at": 4, "type": "text", "anchor": "priority", "text": "PriorityQueue keeps tasks sorted. If needed, binary search finds the place." },
+        { "at": 4, "type": "highlight", "targets": ["priority"] },
+        { "at": 5.5, "type": "flow", "targets": ["priority-search"] }
+      ]
+    },
+    {
+      "id": "start",
+      "duration": 9,
+      "actions": [
+        { "at": 0, "type": "text", "anchor": "pqueue", "text": "If a slot is free, the next task starts." },
+        { "at": 0, "type": "flow", "targets": ["queue-pqueue", "pqueue-caller"] },
+        { "at": 4.5, "type": "text", "anchor": "pqueue", "text": "When a task ends, PQueue looks for the next one." }
+      ]
+    },
+    {
+      "id": "decision-event",
+      "duration": 9.5,
+      "actions": [
+        { "at": 0, "type": "dim", "targets": ["queue", "priority", "search"] },
+        { "at": 0, "type": "highlight", "targets": ["pqueue"] },
+        {
+          "at": 0.5, "type": "decision", "anchor": "pqueue",
+          "choice": "Start the task, then emit the event",
+          "alternative": "Emit the event first",
+          "reason": "A listener could otherwise start a second task past the limit."
+        }
+      ]
+    },
+    {
+      "id": "decision-head",
+      "duration": 10,
+      "actions": [
+        { "at": 0, "type": "dim", "targets": ["caller", "pqueue", "search"] },
+        { "at": 0, "type": "highlight", "targets": ["priority"] },
+        {
+          "at": 0.5, "type": "decision", "anchor": "priority",
+          "choice": "Move a start index past taken tasks",
+          "alternative": "Remove each task from the array",
+          "reason": "Taking the next task stays cheap, even in long queues."
+        }
+      ]
+    },
+    {
+      "id": "consequences",
+      "duration": 9.5,
+      "actions": [
+        { "at": 0, "type": "highlight", "targets": ["queue"] },
+        { "at": 0, "type": "text", "anchor": "queue", "text": "Your own queue class works too, if it implements Queue." },
+        { "at": 5, "type": "highlight", "targets": ["priority"] },
+        { "at": 5, "type": "text", "anchor": "priority", "text": "Changing PriorityQueue? Only tasks after the start index count." }
+      ]
+    }
+  ]
+}
