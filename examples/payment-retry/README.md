@@ -26,10 +26,12 @@ In the scene the queue delivers to the worker. In the code the worker asks the q
 [scene.json](scene.json) is a first draft of the format, not a stable schema.
 
 - `elements` and `relations` list everything used in any scene, so the layout can be computed once ([ADR 0008](../../docs/decisions/0008-one-layout-per-feature.md)). Positions are in [layout.json](layout.json), set by hand for now.
+- `code` is the project file of the explained code. `ref` links an element to an ID in the system model, and a relation to a call between two such IDs (`kind` selects another relation, such as `creates`). Only elements of kind `external` may omit it.
+- `reversed` says that the code relation points against the arrow. Here the worker asks the queue, while the scene shows the queue delivering.
 - `scenes` run one after another. `duration` and `at` are in seconds; `at` is relative to the start of the scene.
 - `actions` use a small effect vocabulary: `show`, `dim`, `highlight`, `flow`, `fail`, `text`, `decision`. `targets` are element or relation IDs.
 - A relation appears together with its two elements, unless a `show` action names it.
 - Highlights and dimming last until the end of the scene. Shown elements stay visible.
 - `fail` is a call without a successful result, for example a timeout. The call still travels to its target, because it may have arrived; then the relation is marked as failed until it is used again or the scene ends.
 - A text stays visible until the next text or the end of the scene.
-- Reading time is estimated as 1 second plus 1 second per 3 words. This is an assumption to test in the prototype.
+- Reading time is estimated as 1 second plus 1 second per 3 words. This is an assumption to test in the prototype. The checker rejects texts that disappear sooner.

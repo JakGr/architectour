@@ -2,6 +2,22 @@
 
 Newest entry first.
 
+## 2026-12-29: M4, checker
+
+**Done**
+- Elements and relations of the scene now refer to the code. `npm run check` compares them with a freshly extracted model, and also checks reading times and the length of 30 to 60 seconds.
+- The export runs the same check first and stops on any problem. Renaming `RetryWorker` in a copy of the sample made it fail and name the new class.
+- M1 to M4 are done, so the first prototype is complete.
+
+**Learned**
+- A claim that fails the check stops the export. ADR 0003 left this open; for the prototype this follows the plan.
+- The checker confirms that a relation exists, not that its label or the text about it is true. Texts and rationale still need a person (ADR 0003, O10).
+- References are names, so every rename breaks them. That is the wanted alarm, but O18 stays open.
+
+**Next**
+- Show the video to people who do not know the feature: do they understand it, and is the reading time right?
+- M5: a small repo we did not write, and automatic layout (O12).
+
 ## 2026-12-29: M3, sample code and extractor
 
 **Done**

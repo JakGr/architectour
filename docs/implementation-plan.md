@@ -53,6 +53,8 @@ handwritten scene.json ------------------+                                      
 
 ### M4: Checker
 
+**Status:** done, 2026-12-29.
+
 - Scene elements and relations get a `ref` to the model.
 - The checker reports missing references, texts that are too short on screen, and videos outside 30 to 60 seconds. Export stops on errors.
 - Things without code, such as an external provider, must be marked as external.

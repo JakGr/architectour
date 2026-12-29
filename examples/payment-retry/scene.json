@@ -1,21 +1,40 @@
 {
   "formatVersion": "0.1",
   "title": "Payment retry",
+  "code": "code/tsconfig.json",
   "elements": [
-    { "id": "checkout", "label": "Checkout", "kind": "component" },
-    { "id": "payment", "label": "PaymentService", "kind": "component" },
-    { "id": "orders", "label": "Order DB", "kind": "database" },
-    { "id": "queue", "label": "Retry queue", "kind": "queue" },
-    { "id": "worker", "label": "RetryWorker", "kind": "component" },
-    { "id": "provider", "label": "Payment provider", "kind": "external" }
+    { "id": "checkout", "label": "Checkout", "kind": "component", "ref": "src/checkout.ts#Checkout" },
+    { "id": "payment", "label": "PaymentService", "kind": "component", "ref": "src/payment-service.ts#PaymentService" },
+    { "id": "orders", "label": "Order DB", "kind": "database", "ref": "src/order-db.ts#OrderDb" },
+    { "id": "queue", "label": "Retry queue", "kind": "queue", "ref": "src/retry-queue.ts#RetryQueue" },
+    { "id": "worker", "label": "RetryWorker", "kind": "component", "ref": "src/retry-worker.ts#RetryWorker" },
+    { "id": "provider", "label": "Payment provider", "kind": "external", "ref": "src/payment-provider.ts#PaymentProvider" }
   ],
   "relations": [
-    { "id": "checkout-payment", "from": "checkout", "to": "payment", "label": "pay" },
-    { "id": "payment-orders", "from": "payment", "to": "orders", "label": "store key" },
-    { "id": "payment-provider", "from": "payment", "to": "provider", "label": "charge" },
-    { "id": "payment-queue", "from": "payment", "to": "queue", "label": "enqueue" },
-    { "id": "queue-worker", "from": "queue", "to": "worker", "label": "deliver" },
-    { "id": "worker-payment", "from": "worker", "to": "payment", "label": "retry" }
+    {
+      "id": "checkout-payment", "from": "checkout", "to": "payment", "label": "pay",
+      "ref": { "from": "src/checkout.ts#Checkout.placeOrder", "to": "src/payment-service.ts#PaymentService.pay" }
+    },
+    {
+      "id": "payment-orders", "from": "payment", "to": "orders", "label": "store key",
+      "ref": { "from": "src/payment-service.ts#PaymentService.pay", "to": "src/order-db.ts#OrderDb.idempotencyKeyFor" }
+    },
+    {
+      "id": "payment-provider", "from": "payment", "to": "provider", "label": "charge",
+      "ref": { "from": "src/payment-service.ts#PaymentService.pay", "to": "src/payment-provider.ts#PaymentProvider.charge" }
+    },
+    {
+      "id": "payment-queue", "from": "payment", "to": "queue", "label": "enqueue",
+      "ref": { "from": "src/payment-service.ts#PaymentService.pay", "to": "src/retry-queue.ts#RetryQueue.enqueue" }
+    },
+    {
+      "id": "queue-worker", "from": "queue", "to": "worker", "label": "deliver", "reversed": true,
+      "ref": { "from": "src/retry-worker.ts#RetryWorker.processNext", "to": "src/retry-queue.ts#RetryQueue.peek" }
+    },
+    {
+      "id": "worker-payment", "from": "worker", "to": "payment", "label": "retry",
+      "ref": { "from": "src/retry-worker.ts#RetryWorker.processNext", "to": "src/payment-service.ts#PaymentService.pay" }
+    }
   ],
   "scenes": [
     {

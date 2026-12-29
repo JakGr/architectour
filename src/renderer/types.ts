@@ -4,6 +4,16 @@ export interface SceneElement {
   id: string;
   label: string;
   kind: ElementKind;
+  /** ID of the class, function or file in the system model. Only external elements may omit it. */
+  ref?: string;
+}
+
+/** The relation in the system model that backs a relation of the scene. */
+export interface RelationRef {
+  from: string;
+  to: string;
+  /** Default: "calls". */
+  kind?: string;
 }
 
 export interface Relation {
@@ -11,6 +21,9 @@ export interface Relation {
   from: string;
   to: string;
   label?: string;
+  ref?: RelationRef;
+  /** The code relation points the other way, for example a worker that asks a queue for jobs. */
+  reversed?: boolean;
 }
 
 interface TimedAction {
@@ -50,6 +63,8 @@ export interface SceneStep {
 export interface Scene {
   formatVersion: string;
   title: string;
+  /** Project file of the explained code, relative to the scene file. */
+  code?: string;
   elements: SceneElement[];
   relations: Relation[];
   scenes: SceneStep[];

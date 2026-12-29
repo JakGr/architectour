@@ -1,10 +1,10 @@
-// Exports an example folder (scene.json and layout.json) as an MP4.
+// Exports an example folder (scene.json and layout.json) as an MP4. Stops if the scene does not match the code.
 // Usage: npm run export -- [folder] [output.mp4]
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
+import { loadChecked } from "../checker/load.ts";
 import { render } from "../renderer/render.ts";
 import { totalDuration } from "../renderer/timeline.ts";
-import { validate } from "../renderer/validate.ts";
 import { encodeMp4 } from "./encode.ts";
 import { renderPngs } from "./frames.ts";
 
@@ -12,10 +12,9 @@ const FPS = 30;
 
 const folder = resolve(process.argv[2] ?? "examples/payment-retry");
 const output = resolve(process.argv[3] ?? join("out", `${basename(folder)}.mp4`));
-const readJson = (name: string): unknown => JSON.parse(readFileSync(join(folder, name), "utf8"));
 
 try {
-  const { scene, layout } = validate(readJson("scene.json"), readJson("layout.json"));
+  const { scene, layout } = loadChecked(folder);
   const frameCount = Math.round(totalDuration(scene) * FPS);
   const svgs = Array.from({ length: frameCount }, (_, i) => render(scene, layout, i / FPS));
 

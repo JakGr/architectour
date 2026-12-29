@@ -2,7 +2,7 @@
 
 Turns the architecture of an existing codebase into short, animated explanations, so people can understand and keep working on code they did not write (AI-generated or human-written).
 
-**Status:** first prototype in progress. The browser player (M1), the MP4 export (M2) and the extractor for TypeScript (M3) work. The scene is not checked against the code yet (M4).
+**Status:** first prototype in progress. The browser player (M1), the MP4 export (M2), the extractor for TypeScript (M3) and the checker (M4) work.
 
 ## Run it
 
@@ -12,6 +12,7 @@ Needs Node.js. The export also needs Microsoft Edge, and ffmpeg on the PATH.
 npm install
 npm run dev     # starts a local server; open the printed address
 npm run export  # writes out/payment-retry.mp4, without a server
+npm run check   # compares the scene with the sample code; the export does this too
 npm run extract # writes the system model of the sample code to out/model.json
 npm test
 ```

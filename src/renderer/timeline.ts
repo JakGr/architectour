@@ -33,6 +33,12 @@ function add(map: Map<string, number>, id: string, value: number): void {
   if (value > 0) map.set(id, Math.min(1, (map.get(id) ?? 0) + value));
 }
 
+/** When a text disappears, relative to the start of the scene: at the next text or the scene end. */
+export function textEnd(step: SceneStep, action: TextAction | DecisionAction): number {
+  const later = step.actions.filter((a) => (a.type === "text" || a.type === "decision") && a.at > action.at);
+  return Math.min(step.duration, ...later.map((a) => a.at));
+}
+
 /** One trip along one relation. Times are relative to the start of the scene. */
 interface Pass {
   id: string;
@@ -69,7 +75,6 @@ export function stateAt(scene: Scene, t: number, reducedMotion: boolean): FrameS
   let sceneStart = 0;
   for (const step of scene.scenes) {
     const sceneEnd = sceneStart + step.duration;
-    const textStarts = step.actions.filter((a) => a.type === "text" || a.type === "decision").map((a) => a.at);
 
     for (const action of step.actions) {
       const start = sceneStart + action.at;
@@ -86,7 +91,7 @@ export function stateAt(scene: Scene, t: number, reducedMotion: boolean): FrameS
         }
         case "text":
         case "decision": {
-          const end = sceneStart + Math.min(step.duration, ...textStarts.filter((at) => at > action.at));
+          const end = sceneStart + textEnd(step, action);
           const fadeOut = end < total ? ramp(t, end - textFade, textFade) : 0;
           const opacity = ramp(t, start, textFade) - fadeOut;
           if (opacity > 0) state.callouts.push({ action, opacity });
