@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ArchitekTour player</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/player/player.css" />
+  </head>
+  <body>
+    <main>
+      <div id="stage"></div>
+      <div class="controls">
+        <button id="play" type="button">Play</button>
+        <input id="timeline" type="range" min="0" step="0.01" value="0" aria-label="Timeline" />
+        <output id="time" for="timeline"></output>
+      </div>
+    </main>
+    <script type="module" src="/src/player/main.ts"></script>
+  </body>
+</html>

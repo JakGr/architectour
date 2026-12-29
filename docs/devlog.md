@@ -2,6 +2,23 @@
 
 Newest entry first.
 
+## 2026-12-29: M1, renderer and browser player
+
+**Done**
+- Built the SVG renderer (`src/renderer`), the player (`index.html`, `src/player`) and a hand-made `layout.json` for the payment retry scene.
+- Added tests for determinism, timeline rules, line breaking, text box placement and reference errors.
+- Checked the player in headless Edge: the scene plays from start to end; pause, seeking, replay and reduced motion work.
+
+**Learned**
+- Node.js was installed after all, only missing from the PATH of the tool session. This corrects the note in the entry "Documentation structure".
+- Line breaking needs font widths outside the browser. `scripts/generate-font-metrics.mjs` reads them from the shipped Inter font; they match Edge for all ASCII characters.
+- Starting the test server triggered a Windows firewall prompt. The Vite config now sets the host to 127.0.0.1; the actual listening address has not been verified yet.
+- The scene format cannot show a failure: the provider timeout looks like a successful call.
+
+**Next**
+- Decide whether the format needs a "failed" flow.
+- M2: MP4 export. Needs ffmpeg and `playwright-core`.
+
 ## 2026-12-29: Renderer decision and example feature
 
 **Done**

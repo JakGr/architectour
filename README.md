@@ -2,7 +2,17 @@
 
 Turns the architecture of an existing codebase into short, animated explanations, so people can understand and keep working on code they did not write (AI-generated or human-written).
 
-**Status:** concept phase, no code yet.
+**Status:** first prototype in progress. The renderer and browser player work (M1); there is no MP4 export or code extraction yet.
+
+## Run the player
+
+Needs Node.js.
+
+```
+npm install
+npm run dev     # starts a local server; open the printed address
+npm test
+```
 
 ## Documentation
 

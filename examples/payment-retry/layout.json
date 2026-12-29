@@ -1,0 +1,20 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "nodes": {
+    "orders": { "x": 800, "y": 130, "width": 320, "height": 130 },
+    "checkout": { "x": 100, "y": 430, "width": 320, "height": 120 },
+    "payment": { "x": 800, "y": 430, "width": 320, "height": 120 },
+    "provider": { "x": 1500, "y": 430, "width": 320, "height": 120 },
+    "worker": { "x": 540, "y": 750, "width": 320, "height": 120 },
+    "queue": { "x": 1060, "y": 750, "width": 320, "height": 120 }
+  },
+  "callouts": {
+    "checkout": { "x": 60, "y": 610, "width": 420 },
+    "provider": { "x": 1400, "y": 200, "width": 460 },
+    "worker": { "x": 60, "y": 750, "width": 420 },
+    "orders": { "x": 1180, "y": 50, "width": 680 },
+    "queue": { "x": 1440, "y": 610, "width": 420 }
+  },
+  "defaultCallout": { "x": 460, "y": 920, "width": 1000 }
+}

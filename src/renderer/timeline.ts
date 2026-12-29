@@ -1,0 +1,86 @@
+import type { DecisionAction, Scene, TextAction } from "./types";
+
+const FADE = 0.4;
+const TEXT_FADE = 0.25;
+/** Longest time a flow spends on one relation. Shorter if the scene ends earlier. */
+const FLOW_STEP = 1.1;
+
+export interface FrameState {
+  /** 0 to 1 per element or relation ID; a missing entry means 0. */
+  shown: Map<string, number>;
+  dimmed: Map<string, number>;
+  highlighted: Map<string, number>;
+  /** Relations a flow is passing through, with the progress along the relation. */
+  flows: Map<string, number>;
+  callouts: { action: TextAction | DecisionAction; opacity: number }[];
+}
+
+export function totalDuration(scene: Scene): number {
+  return scene.scenes.reduce((sum, step) => sum + step.duration, 0);
+}
+
+/** Smooth ramp from 0 to 1 that begins at `start`. With a length of 0 it is a hard step. */
+function ramp(t: number, start: number, length: number): number {
+  if (t < start) return 0;
+  if (t >= start + length) return 1;
+  const x = (t - start) / length;
+  return x * x * (3 - 2 * x);
+}
+
+function add(map: Map<string, number>, id: string, value: number): void {
+  if (value > 0) map.set(id, Math.min(1, (map.get(id) ?? 0) + value));
+}
+
+/** Derives everything visible at time `t` from the scene alone, without looking at earlier frames. */
+export function stateAt(scene: Scene, t: number, reducedMotion: boolean): FrameState {
+  const fade = reducedMotion ? 0 : FADE;
+  const textFade = reducedMotion ? 0 : TEXT_FADE;
+  const total = totalDuration(scene);
+  const state: FrameState = {
+    shown: new Map(),
+    dimmed: new Map(),
+    highlighted: new Map(),
+    flows: new Map(),
+    callouts: [],
+  };
+
+  let sceneStart = 0;
+  for (const step of scene.scenes) {
+    const sceneEnd = sceneStart + step.duration;
+    const textStarts = step.actions.filter((a) => a.type === "text" || a.type === "decision").map((a) => a.at);
+
+    for (const action of step.actions) {
+      const start = sceneStart + action.at;
+      switch (action.type) {
+        case "show":
+          for (const id of action.targets) add(state.shown, id, ramp(t, start, fade));
+          break;
+        case "dim":
+        case "highlight": {
+          // Fading out after the scene end lets an effect that continues in the next scene stay constant.
+          const level = ramp(t, start, fade) - (sceneEnd < total ? ramp(t, sceneEnd, fade) : 0);
+          for (const id of action.targets) add(action.type === "dim" ? state.dimmed : state.highlighted, id, level);
+          break;
+        }
+        case "flow": {
+          const length = Math.min(FLOW_STEP, (sceneEnd - start) / action.targets.length);
+          action.targets.forEach((id, i) => {
+            const progress = (t - start - i * length) / length;
+            if (progress >= 0 && progress < 1) state.flows.set(id, progress);
+          });
+          break;
+        }
+        case "text":
+        case "decision": {
+          const end = sceneStart + Math.min(step.duration, ...textStarts.filter((at) => at > action.at));
+          const fadeOut = end < total ? ramp(t, end - textFade, textFade) : 0;
+          const opacity = ramp(t, start, textFade) - fadeOut;
+          if (opacity > 0) state.callouts.push({ action, opacity });
+          break;
+        }
+      }
+    }
+    sceneStart = sceneEnd;
+  }
+  return state;
+}

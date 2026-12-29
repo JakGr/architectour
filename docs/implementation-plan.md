@@ -23,6 +23,8 @@ handwritten scene.json ------------------+                                      
 
 ### M1: Renderer and browser player
 
+**Status:** done, 2026-12-29.
+
 - `render(scene, layout, t)` returns an SVG string and has no side effects.
 - Effects: `show`, `dim`, `highlight`, `flow`, `text`, `decision`.
 - Page with play, pause and a timeline. Reduced motion is respected.
