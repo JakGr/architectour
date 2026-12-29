@@ -1,4 +1,4 @@
-export type NodeKind = "file" | "class" | "interface" | "function" | "method";
+export type NodeKind = "file" | "class" | "interface" | "type" | "function" | "method";
 export type EdgeKind = "imports" | "calls" | "creates" | "extends" | "implements";
 
 export interface ModelNode {

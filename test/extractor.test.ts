@@ -62,6 +62,14 @@ describe("TypeScript syntax", () => {
   it("merges overloads and accessors, and skips local functions", () => {
     expect(model.nodes.map((n) => `${n.kind} ${n.id}:${n.line}`)).toEqual([
       "file index.ts:1",
+      "file plugin.ts:1",
+      "type plugin.ts#Plugin:1",
+      "method plugin.ts#Plugin.run:3",
+      "class plugin.ts#Host:8",
+      "method plugin.ts#Host.constructor:10",
+      "method plugin.ts#Host.start:13",
+      "class plugin.ts#Logger:17",
+      "method plugin.ts#Logger.run:19",
       "file shapes.ts:1",
       "interface shapes.ts#Shape:1",
       "method shapes.ts#Shape.area:2",
@@ -79,6 +87,7 @@ describe("TypeScript syntax", () => {
     expect(edgesOf(model, "calls")).toEqual([
       "index.ts -> shapes.ts#describe",
       "index.ts -> shapes.ts#square",
+      "plugin.ts#Host.start -> plugin.ts#Plugin.run",
       "shapes.ts#Base.label -> shapes.ts#describe",
       "shapes.ts#default.area -> shapes.ts#square",
       "shapes.ts#describe -> shapes.ts#Shape.area",
@@ -89,7 +98,10 @@ describe("TypeScript syntax", () => {
   });
 
   it("finds inheritance", () => {
-    expect(edgesOf(model, "implements")).toEqual(["shapes.ts#Base -> shapes.ts#Shape"]);
+    expect(edgesOf(model, "implements")).toEqual([
+      "plugin.ts#Logger -> plugin.ts#Plugin",
+      "shapes.ts#Base -> shapes.ts#Shape",
+    ]);
     expect(edgesOf(model, "extends")).toEqual(["shapes.ts#default -> shapes.ts#Base"]);
   });
 });

@@ -8,6 +8,7 @@ import {
   isExportDeclaration,
   isFunctionDeclaration,
   isFunctionExpression,
+  isFunctionTypeNode,
   isGetAccessorDeclaration,
   isImportDeclaration,
   isInterfaceDeclaration,
@@ -16,8 +17,11 @@ import {
   isNewExpression,
   isPropertyAccessExpression,
   isPropertyDeclaration,
+  isPropertySignatureDeclaration,
   isQualifiedName,
   isSetAccessorDeclaration,
+  isTypeAliasDeclaration,
+  isTypeLiteralNode,
   isTypeReferenceNode,
   isVariableDeclaration,
   SyntaxKind,
@@ -100,13 +104,20 @@ class Declarations {
     const fileId = add(source, "file", path);
 
     const visit = (node: Node, scope: string): void => {
-      const type = isClassDeclaration(node) ? "class" : isInterfaceDeclaration(node) ? "interface" : undefined;
-      if (type && (isClassDeclaration(node) || isInterfaceDeclaration(node))) {
-        const id = add(node, type, node.name?.text ?? "default", scope);
-        for (const member of node.members) {
-          const name = memberName(member, source);
-          if (name) add(member, "method", name, id);
+      const addWithMembers = (kind: NodeKind, name: string, members: Iterable<Node>): void => {
+        const id = add(node, kind, name, scope);
+        for (const member of members) {
+          const memberId = memberName(member, source);
+          if (memberId) add(member, "method", memberId, id);
         }
+      };
+      if (isClassDeclaration(node)) {
+        addWithMembers("class", node.name?.text ?? "default", node.members);
+      } else if (isInterfaceDeclaration(node)) {
+        addWithMembers("interface", node.name.text, node.members);
+      } else if (isTypeAliasDeclaration(node)) {
+        // Only object types can stand for a component. Unions and the like are details.
+        if (isTypeLiteralNode(node.type)) addWithMembers("type", node.name.text, node.type.members);
       } else if (isFunctionDeclaration(node)) {
         add(node, "function", node.name?.text ?? "default", scope);
       } else if (isVariableDeclaration(node)) {
@@ -127,7 +138,8 @@ function memberName(member: Node, source: SourceFile): string | undefined {
     isMethodSignatureDeclaration(member) ||
     isGetAccessorDeclaration(member) ||
     isSetAccessorDeclaration(member) ||
-    (isPropertyDeclaration(member) && isFunctionValue(member.initializer))
+    (isPropertyDeclaration(member) && isFunctionValue(member.initializer)) ||
+    (isPropertySignatureDeclaration(member) && member.type !== undefined && isFunctionTypeNode(member.type))
   ) {
     return member.name.getText(source);
   }
