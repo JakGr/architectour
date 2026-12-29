@@ -111,7 +111,7 @@ Known gaps: only TypeScript is supported, and calls of function values, such as 
 | [Open questions](docs/open-questions.md) | What is undecided, and what it blocks |
 | [Payment retry example](examples/payment-retry/README.md) | Invented feature with sample code, and the scene format |
 | [p-queue example](examples/p-queue/README.md) | Video about code we did not write |
-| [Implementation plan](docs/implementation-plan.md) | Milestones up to the first prototype and beyond |
+| [Implementation plan](docs/implementation-plan.md) | Next steps, and the milestones of the prototype |
 | [User stories](docs/user-stories.md) | Draft stories |
 | [Devlog](docs/devlog.md) | Chronological log of work and findings |
 

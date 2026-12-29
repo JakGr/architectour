@@ -2,6 +2,16 @@
 
 **Status:** proposed, 2026-12-29. Technical choices below are recommendations until confirmed.
 
+## Next steps
+
+**Status:** proposed, 2026-12-29. M1 to M6 are built. The order is a recommendation.
+
+1. **Finish the open checks.** Approve or reject the rate limit draft with `npm run approve`, and confirm that the player's server listens only on 127.0.0.1.
+2. **Show the videos to 3 to 5 developers who do not know the code.** Can they explain the feature afterwards? Is the reading time right? This answers the first question of the prototype, which no test can.
+3. **Try our own code and more repos.** Count how often the check rejects a draft and how often a person finds a wrong sentence. Only one real draft exists so far.
+4. **Fix what steps 2 and 3 show.** Known candidates: the reading direction of the layout, calls of function values, and references that break when code is renamed (O18).
+5. **Decide the direction.** Product, open source or research (O1), target group (O2), and only then the VS Code extension or further languages.
+
 ## Goal of the first prototype
 
 One MP4 of 30 to 60 seconds that explains one feature of a **small, real code repo**. Every component and relation shown is checked against that code.
