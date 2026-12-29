@@ -8,7 +8,7 @@ Newest entry first.
 - Rewrote the README as a guide: setup, a video about your own code in four steps, all commands, and what the check covers.
 
 **Not verified yet**
-- `npm run approve` has only been tested up to the question to the user, not with a real approval.
+- `npm run approve`: only the refusals (no terminal, not a draft file) have been tested, not the question and the approval itself.
 - The Vite server is set to 127.0.0.1, but nobody has confirmed that it listens only there.
 
 **Next**
