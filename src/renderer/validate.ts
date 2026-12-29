@@ -1,15 +1,14 @@
-import type { Layout, Scene } from "./types.ts";
+import type { Scene } from "./types.ts";
 
 const KINDS = ["component", "database", "queue", "external"];
 const TARGET_ACTIONS = ["show", "dim", "highlight", "flow", "fail"];
 
 /**
- * Checks what the renderer relies on: known kinds and actions, resolvable IDs, and a position for
- * everything that is drawn. Throws one error listing all problems.
+ * Checks what layout and renderer rely on: known kinds and actions, and resolvable IDs. Throws one
+ * error listing all problems.
  */
-export function validate(sceneInput: unknown, layoutInput: unknown): { scene: Scene; layout: Layout } {
-  const scene = sceneInput as Scene;
-  const layout = layoutInput as Layout;
+export function validate(input: unknown): Scene {
+  const scene = input as Scene;
   const problems: string[] = [];
 
   const ids = new Set<string>();
@@ -22,7 +21,6 @@ export function validate(sceneInput: unknown, layoutInput: unknown): { scene: Sc
 
   for (const element of scene.elements) {
     if (!KINDS.includes(element.kind)) problems.push(`Element "${element.id}" has unknown kind "${element.kind}"`);
-    if (!layout.nodes[element.id]) problems.push(`Element "${element.id}" has no position in the layout`);
   }
   for (const relation of scene.relations) {
     for (const end of [relation.from, relation.to]) {
@@ -37,9 +35,6 @@ export function validate(sceneInput: unknown, layoutInput: unknown): { scene: Sc
       if (action.type === "text" || action.type === "decision") {
         if (action.anchor === undefined) continue;
         if (!elements.has(action.anchor)) problems.push(`${where}: unknown anchor "${action.anchor}"`);
-        else if (!layout.callouts[action.anchor]) {
-          problems.push(`${where}: no text box position for "${action.anchor}" in the layout`);
-        }
       } else if (TARGET_ACTIONS.includes(action.type)) {
         for (const target of action.targets) {
           const relationOnly = action.type === "flow" || action.type === "fail";
@@ -53,5 +48,5 @@ export function validate(sceneInput: unknown, layoutInput: unknown): { scene: Sc
   }
 
   if (problems.length > 0) throw new Error(`Invalid scene:\n- ${problems.join("\n- ")}`);
-  return { scene, layout };
+  return scene;
 }

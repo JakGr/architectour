@@ -1,12 +1,13 @@
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-700.css";
-import layoutJson from "../../examples/payment-retry/layout.json";
 import sceneJson from "../../examples/payment-retry/scene.json";
+import { computeLayout } from "../layout/layout.ts";
 import { render } from "../renderer/render.ts";
 import { totalDuration } from "../renderer/timeline.ts";
 import { validate } from "../renderer/validate.ts";
 
-const { scene, layout } = validate(sceneJson, layoutJson);
+const scene = validate(sceneJson);
+const layout = computeLayout(scene);
 const total = totalDuration(scene);
 
 const stage = document.querySelector<HTMLDivElement>("#stage")!;

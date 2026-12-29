@@ -15,7 +15,7 @@ function fontFace(weight: number): string {
 
 async function preparePage(page: Page): Promise<void> {
   await page.setContent(
-    `<style>${fontFace(400)}${fontFace(700)} body { margin: 0 } svg { display: block }</style><div id="stage"></div>`,
+    `<style>${fontFace(400)}${fontFace(700)} body { margin: 0 } svg { display: block; width: 100vw }</style><div id="stage"></div>`,
   );
   const loaded = await page.evaluate(async () => {
     const fonts = await Promise.all([document.fonts.load("400 32px Inter"), document.fonts.load("700 32px Inter")]);

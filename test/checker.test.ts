@@ -2,7 +2,6 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync }
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import layoutJson from "../examples/payment-retry/layout.json";
 import sceneJson from "../examples/payment-retry/scene.json";
 import { check } from "../src/checker/check.ts";
 import { loadChecked } from "../src/checker/load.ts";
@@ -15,7 +14,7 @@ const model = extractTypeScript(`${EXAMPLE}/code/tsconfig.json`);
 
 /** Problems of the payment retry scene after a change. */
 function problemsAfter(change: (scene: Scene) => void): string[] {
-  const { scene } = validate(structuredClone(sceneJson), layoutJson);
+  const scene = validate(structuredClone(sceneJson));
   change(scene);
   return check(scene, model);
 }
@@ -29,7 +28,7 @@ it("accepts the payment retry scene", () => {
 it("fails with a clear message after a class was renamed in the code", () => {
   const folder = mkdtempSync(join(tmpdir(), "checker-test-"));
   try {
-    for (const name of ["scene.json", "layout.json", "code/src"]) {
+    for (const name of ["scene.json", "code/src"]) {
       cpSync(join(EXAMPLE, name), join(folder, name), { recursive: true });
     }
     const options = { module: "ESNext", moduleResolution: "bundler", allowImportingTsExtensions: true, noEmit: true };

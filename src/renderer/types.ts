@@ -85,11 +85,13 @@ export interface CalloutSlot extends Point {
   width: number;
 }
 
-/** The content of a layout.json file. All values are canvas units. */
+/** Positions of everything a scene shows. All values are canvas units. */
 export interface Layout {
   width: number;
   height: number;
   nodes: Record<string, Rect>;
+  /** Per relation: where the arrow bends between its two elements, and the centre of its label. */
+  edges: Record<string, { bends: Point[]; label: Point }>;
   /** Text box position per anchor element. */
   callouts: Record<string, CalloutSlot>;
   /** Position of texts without an anchor. */

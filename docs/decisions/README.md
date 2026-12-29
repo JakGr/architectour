@@ -16,6 +16,7 @@ Statuses: `Proposed`, `Accepted`, `Rejected`, `Superseded by NNNN`. Accepted ADR
 | [0008](0008-one-layout-per-feature.md) | Compute the layout once per feature | Accepted | E13 |
 | [0009](0009-own-svg-renderer.md) | Build our own SVG renderer | Accepted | O11 |
 | [0010](0010-typescript-compiler-api-first.md) | Analyse TypeScript first, with the compiler API (prototype) | Accepted | O4, O5 |
+| [0011](0011-dagre-for-layout.md) | Compute the layout with dagre | Accepted | O12 |
 
 Two settled points are product constraints rather than architecture decisions:
 

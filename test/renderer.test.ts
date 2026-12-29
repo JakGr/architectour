@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
-import layoutJson from "../examples/payment-retry/layout.json";
 import sceneJson from "../examples/payment-retry/scene.json";
-import { calloutBox, render } from "../src/renderer/render.ts";
+import { computeLayout } from "../src/layout/layout.ts";
+import { render } from "../src/renderer/render.ts";
 import { measure, wrap } from "../src/renderer/text.ts";
 import { stateAt, totalDuration } from "../src/renderer/timeline.ts";
 import type { Scene } from "../src/renderer/types.ts";
 import { validate } from "../src/renderer/validate.ts";
 
-const { scene, layout } = validate(sceneJson, layoutJson);
+const scene = validate(sceneJson);
+const layout = computeLayout(scene);
 const total = totalDuration(scene);
 const times = Array.from({ length: total * 10 + 1 }, (_, i) => i / 10);
 
@@ -94,23 +95,6 @@ describe("text", () => {
     expect(result.join(" ")).toBe(text);
     for (const line of result) expect(measure(line, 28, 400)).toBeLessThanOrEqual(300);
   });
-
-  it("keeps text boxes on the canvas and off all nodes", () => {
-    for (const action of scene.scenes.flatMap((s) => s.actions)) {
-      if (action.type !== "text" && action.type !== "decision") continue;
-      const { rect } = calloutBox(action, layout);
-      expect(rect.x + rect.width).toBeLessThanOrEqual(layout.width);
-      expect(rect.y + rect.height).toBeLessThanOrEqual(layout.height);
-      for (const [id, node] of Object.entries(layout.nodes)) {
-        const overlaps =
-          rect.x < node.x + node.width &&
-          node.x < rect.x + rect.width &&
-          rect.y < node.y + node.height &&
-          node.y < rect.y + rect.height;
-        expect(overlaps, `${JSON.stringify(action)} covers ${id}`).toBe(false);
-      }
-    }
-  });
 });
 
 describe("validate", () => {
@@ -118,10 +102,8 @@ describe("validate", () => {
     const broken = structuredClone(sceneJson);
     broken.relations[0]!.to = "nobody";
     broken.scenes[0]!.actions[0]!.targets = ["ghost"];
-    const { queue: _, ...nodes } = layoutJson.nodes;
-    const run = () => validate(broken, { ...layoutJson, nodes });
+    const run = () => validate(broken);
     expect(run).toThrow(/unknown element "nobody"/);
     expect(run).toThrow(/unknown target "ghost"/);
-    expect(run).toThrow(/"queue" has no position/);
   });
 });

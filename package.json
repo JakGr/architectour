@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@dagrejs/dagre": "^3.1.5",
     "@fontsource/inter": "^6.0.1",
     "@types/node": "^26.6.12",
     "playwright-core": "^1.66.1",

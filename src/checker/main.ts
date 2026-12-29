@@ -3,7 +3,7 @@
 import { loadChecked } from "./load.ts";
 
 try {
-  const { scene } = loadChecked(process.argv[2] ?? "examples/payment-retry");
+  const scene = loadChecked(process.argv[2] ?? "examples/payment-retry");
   console.log(`"${scene.title}": ${scene.elements.length} elements and ${scene.relations.length} relations match the code`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);

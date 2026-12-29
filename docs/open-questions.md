@@ -6,7 +6,6 @@ IDs O1 to O17 match the [concept](../Architecture-Tour-Design-Decisions.md), sec
 
 | ID | Question | Notes |
 |---|---|---|
-| O12 | Layout engine for the one-time feature layout? | ELK, dagre, D2 engines; not compared yet |
 | O13 | Where does the export run, locally or in the cloud? | The prototype exports locally with Edge and ffmpeg (M2). Open for end users |
 | O14 | Resolution, frame rate, font, colours, accessibility? | Contrast and subtitle size matter |
 
@@ -49,4 +48,5 @@ IDs O1 to O17 match the [concept](../Architecture-Tour-Design-Decisions.md), sec
 | O4 | Starting language? | TypeScript for the prototype, [ADR 0010](decisions/0010-typescript-compiler-api-first.md) |
 | O5 | Must extraction run without VS Code? | Yes for the prototype, [ADR 0010](decisions/0010-typescript-compiler-api-first.md) |
 | O11 | Renderer technology? | Own SVG renderer, [ADR 0009](decisions/0009-own-svg-renderer.md) |
+| O12 | Layout engine for the one-time feature layout? | dagre, [ADR 0011](decisions/0011-dagre-for-layout.md) |
 | O19 | Which example feature does the prototype explain? | An invented one: [payment retry](../examples/payment-retry/README.md) |

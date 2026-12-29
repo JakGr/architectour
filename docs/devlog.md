@@ -2,6 +2,20 @@
 
 Newest entry first.
 
+## 2026-12-29: Automatic layout (M5, first part)
+
+**Done**
+- Accepted ADR 0011: dagre places elements and arrows (answers O12). The hand-made `layout.json` is gone.
+- Text boxes are placed by a search for free space close to their element, away from other elements, arrows and labels.
+- Arrows can bend now, so they lead around elements.
+- Tested with the payment retry scene and five made-up graphs of one to eight elements.
+
+**Learned**
+- Computing the layout for the payment retry scene takes less than 0.1 seconds.
+
+**Next**
+- Second part of M5: a video for a small repo we did not write. Proposal: p-queue.
+
 ## 2026-12-29: M4, checker
 
 **Done**

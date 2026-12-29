@@ -65,6 +65,8 @@ handwritten scene.json ------------------+                                      
 
 ### M5: Second repo and automatic layout
 
+**Status:** automatic layout done, 2026-12-29. The second repo is open.
+
 - Compute the layout with ELK or dagre instead of by hand (O12).
 - Make a video for a small repo we did not write.
 

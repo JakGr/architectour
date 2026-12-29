@@ -90,11 +90,26 @@ function shape(element: SceneElement, rect: Rect, fill: string, stroke: string, 
   }
 }
 
-/** Start and end of an arrow, on the borders of the two nodes. */
-function endpoints(relation: Relation, layout: Layout): [Point, Point] {
+/** The points of an arrow, from the border of one node to the border of the other. */
+export function edgePath(relation: Relation, layout: Pick<Layout, "nodes" | "edges">): Point[] {
   const from = layout.nodes[relation.from]!;
   const to = layout.nodes[relation.to]!;
-  return [border(from, center(to), 6), border(to, center(from), 8)];
+  const { bends } = layout.edges[relation.id]!;
+  return [border(from, bends[0] ?? center(to), 6), ...bends, border(to, bends.at(-1) ?? center(from), 8)];
+}
+
+/** The point after a share of the path length, from 0 to 1. */
+function pointAt(path: Point[], share: number): Point {
+  const lengths = path.slice(1).map((p, i) => Math.hypot(p.x - path[i]!.x, p.y - path[i]!.y));
+  let rest = share * lengths.reduce((sum, length) => sum + length, 0);
+  for (const [i, length] of lengths.entries()) {
+    if (rest <= length && length > 0) {
+      const [a, b] = [path[i]!, path[i + 1]!];
+      return { x: a.x + ((b.x - a.x) * rest) / length, y: a.y + ((b.y - a.y) * rest) / length };
+    }
+    rest -= length;
+  }
+  return path.at(-1)!;
 }
 
 function renderRelation(relation: Relation, scene: Scene, layout: Layout, state: FrameState): string {
@@ -104,30 +119,31 @@ function renderRelation(relation: Relation, scene: Scene, layout: Layout, state:
   const opacity = own * Math.min(opacityOf(relation.from, state), opacityOf(relation.to, state));
   if (opacity === 0) return "";
 
-  const [start, end] = endpoints(relation, layout);
+  const path = edgePath(relation, layout);
   const flowing = state.flows.has(relation.id);
   const failed = state.failed.get(relation.id) ?? 0;
   const highlight = (state.highlighted.get(relation.id) ?? 0) * (1 - failed);
-  const label = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 + 9 };
+  const label = layout.edges[relation.id]!.label;
   const draw = (color: string, width: number, dashed = false) =>
-    arrow(start, end, color, width, dashed) +
+    arrow(path, color, width, dashed) +
     (relation.label
       ? `<g stroke="${COLORS.background}" stroke-width="12" stroke-linejoin="round" paint-order="stroke">` +
-        `${lines([relation.label], label.x, label.y, 26, 400, color, "middle")}</g>`
+        `${lines([relation.label], label.x, label.y + 9, 26, 400, color, "middle")}</g>`
       : "");
   return (
     `<g opacity="${num(opacity)}">` +
     (flowing ? draw(COLORS.flow, 6) : failed < 1 ? `<g opacity="${num(1 - failed)}">${draw(COLORS.line, 3)}</g>` : "") +
-    (failed > 0 ? `<g opacity="${num(failed)}">${draw(COLORS.failed, 6, true)}${failureMark(start, end)}</g>` : "") +
+    (failed > 0 ? `<g opacity="${num(failed)}">${draw(COLORS.failed, 6, true)}${failureMark(path, label)}</g>` : "") +
     (highlight > 0 && !flowing ? `<g opacity="${num(highlight)}">${draw(COLORS.highlight, 6)}</g>` : "") +
     "</g>"
   );
 }
 
-/** Cross between the label and the arrow head, so that a failure does not rely on colour alone. */
-function failureMark(start: Point, end: Point): string {
-  const x = start.x + (end.x - start.x) * 0.78;
-  const y = start.y + (end.y - start.y) * 0.78;
+/** Cross on the arrow, away from the label, so that a failure does not rely on colour alone. */
+function failureMark(path: Point[], label: Point): string {
+  const distance = (p: Point) => Math.hypot(p.x - label.x, p.y - label.y);
+  const [late, early] = [pointAt(path, 0.78), pointAt(path, 0.22)];
+  const { x, y } = distance(early) > distance(late) + 1 ? early : late;
   const arm = 8;
   return (
     `<circle cx="${num(x)}" cy="${num(y)}" r="20" fill="${COLORS.failed}" stroke="#ffffff" stroke-width="4"/>` +
@@ -136,8 +152,9 @@ function failureMark(start: Point, end: Point): string {
   );
 }
 
-function arrow(start: Point, end: Point, color: string, width: number, dashed: boolean): string {
-  const { x: ux, y: uy } = direction(start, end);
+function arrow(path: Point[], color: string, width: number, dashed: boolean): string {
+  const end = path.at(-1)!;
+  const { x: ux, y: uy } = direction(path.at(-2)!, end);
   const length = 22;
   const half = 11;
   const base = { x: end.x - ux * length, y: end.y - uy * length };
@@ -147,7 +164,8 @@ function arrow(start: Point, end: Point, color: string, width: number, dashed: b
     { x: base.x + uy * half, y: base.y - ux * half },
   ];
   return (
-    `<path d="M${pt(start)}L${pt(base)}" stroke="${color}" stroke-width="${width}"${dashed ? ' stroke-dasharray="14 9"' : ""}/>` +
+    `<path d="M${[...path.slice(0, -1), base].map(pt).join("L")}" fill="none" stroke-linejoin="round" ` +
+    `stroke="${color}" stroke-width="${width}"${dashed ? ' stroke-dasharray="14 9"' : ""}/>` +
     `<polygon points="${head.map(pt).join(" ")}" fill="${color}"/>`
   );
 }
@@ -155,9 +173,7 @@ function arrow(start: Point, end: Point, color: string, width: number, dashed: b
 function renderFlowDot(relation: Relation, layout: Layout, state: FrameState): string {
   const progress = state.flows.get(relation.id);
   if (progress === undefined) return "";
-  const [start, end] = endpoints(relation, layout);
-  const x = start.x + (end.x - start.x) * progress;
-  const y = start.y + (end.y - start.y) * progress;
+  const { x, y } = pointAt(edgePath(relation, layout), progress);
   return `<circle cx="${num(x)}" cy="${num(y)}" r="15" fill="${COLORS.flow}" stroke="#ffffff" stroke-width="4"/>`;
 }
 
@@ -172,33 +188,35 @@ const CALLOUT_PADDING = 28;
 const LINE_HEIGHT = 1.35;
 const BLOCK_GAP = 16;
 
-/** Text box size and content. Exported so tests can check that every box fits on the canvas. */
-export function calloutBox(action: TextAction | DecisionAction, layout: Layout): { rect: Rect; blocks: TextBlock[] } {
-  const slot = action.anchor === undefined ? layout.defaultCallout : layout.callouts[action.anchor]!;
+function calloutBlocks(action: TextAction | DecisionAction, width: number): TextBlock[] {
   const block = (text: string, size: number, weight: FontWeight, color: string): TextBlock => ({
-    lines: wrap(text, slot.width - 2 * CALLOUT_PADDING, size, weight),
+    lines: wrap(text, width - 2 * CALLOUT_PADDING, size, weight),
     size,
     weight,
     color,
   });
-  const blocks =
-    action.type === "text"
-      ? [block(action.text, 32, 400, COLORS.calloutText)]
-      : [
-          block("Decision", 24, 700, COLORS.calloutMuted),
-          block(action.choice, 34, 700, COLORS.calloutText),
-          block(`Instead of: ${action.alternative}`, 28, 400, COLORS.calloutMuted),
-          block(`Why: ${action.reason}`, 28, 400, COLORS.calloutText),
-        ];
+  return action.type === "text"
+    ? [block(action.text, 32, 400, COLORS.calloutText)]
+    : [
+        block("Decision", 24, 700, COLORS.calloutMuted),
+        block(action.choice, 34, 700, COLORS.calloutText),
+        block(`Instead of: ${action.alternative}`, 28, 400, COLORS.calloutMuted),
+        block(`Why: ${action.reason}`, 28, 400, COLORS.calloutText),
+      ];
+}
+
+/** Height of a text box with the given width. */
+export function calloutHeight(action: TextAction | DecisionAction, width: number): number {
+  const blocks = calloutBlocks(action, width);
   const textHeight = blocks.reduce((sum, b) => sum + b.lines.length * b.size * LINE_HEIGHT, 0);
-  const height = textHeight + (blocks.length - 1) * BLOCK_GAP + 2 * CALLOUT_PADDING;
-  return { rect: { x: slot.x, y: slot.y, width: slot.width, height }, blocks };
+  return textHeight + (blocks.length - 1) * BLOCK_GAP + 2 * CALLOUT_PADDING;
 }
 
 function renderCallout(action: TextAction | DecisionAction, opacity: number, layout: Layout): string {
-  const { rect, blocks } = calloutBox(action, layout);
+  const slot = action.anchor === undefined ? layout.defaultCallout : layout.callouts[action.anchor]!;
+  const rect = { ...slot, height: calloutHeight(action, slot.width) };
   let y = rect.y + CALLOUT_PADDING;
-  const text = blocks.map((b) => {
+  const text = calloutBlocks(action, slot.width).map((b) => {
     const svg = lines(b.lines, rect.x + CALLOUT_PADDING, y + b.size, b.size, b.weight, b.color, "start");
     y += b.lines.length * b.size * LINE_HEIGHT + BLOCK_GAP;
     return svg;
