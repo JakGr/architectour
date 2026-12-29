@@ -1,10 +1,10 @@
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import sceneJson from "../examples/payment-retry/scene.json";
+import sceneJson from "../examples/payment-retry/scenes/payment-retry.json";
 import { check } from "../src/checker/check.ts";
-import { loadChecked } from "../src/checker/load.ts";
+import { findScenes, loadChecked } from "../src/checker/load.ts";
 import { extractTypeScript } from "../src/extractor/typescript.ts";
 import type { Scene } from "../src/renderer/types.ts";
 import { validate } from "../src/renderer/validate.ts";
@@ -21,25 +21,41 @@ function problemsAfter(change: (scene: Scene) => void): string[] {
 const element = (scene: Scene, id: string) => scene.elements.find((e) => e.id === id)!;
 const relation = (scene: Scene, id: string) => scene.relations.find((r) => r.id === id)!;
 
-it.each(["payment-retry", "p-queue"])("accepts the %s scene", (name) => {
-  expect(() => loadChecked(join("examples", name))).not.toThrow();
+it.each(["payment-retry", "p-queue"])("accepts all scenes of %s", (name) => {
+  for (const file of findScenes(join("examples", name))) expect(() => loadChecked(file)).not.toThrow();
+});
+
+it("finds all scenes of a folder without the drafts, or a single file", () => {
+  const folder = mkdtempSync(join(tmpdir(), "scenes-test-"));
+  try {
+    expect(() => findScenes(folder)).toThrow(/There are no scenes/);
+    mkdirSync(join(folder, "scenes"));
+    for (const name of ["b.json", "a.json", "c.draft.json", "notes.txt"]) writeFileSync(join(folder, "scenes", name), "");
+    expect(findScenes(folder).map((file) => basename(file))).toEqual(["a.json", "b.json"]);
+    const draft = join(folder, "scenes", "c.draft.json");
+    expect(findScenes(draft)).toEqual([draft]);
+    expect(() => findScenes(join(folder, "missing"))).toThrow(/Not found/);
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
 });
 
 it("fails with a clear message after a class was renamed in the code", () => {
   const folder = mkdtempSync(join(tmpdir(), "checker-test-"));
   try {
-    for (const name of ["scene.json", "code/src"]) {
+    for (const name of ["scenes", "code/src"]) {
       cpSync(join(EXAMPLE, name), join(folder, name), { recursive: true });
     }
     const options = { module: "ESNext", moduleResolution: "bundler", allowImportingTsExtensions: true, noEmit: true };
     writeFileSync(join(folder, "code/tsconfig.json"), JSON.stringify({ compilerOptions: options, include: ["src"] }));
-    expect(() => loadChecked(folder)).not.toThrow();
+    const scene = join(folder, "scenes/payment-retry.json");
+    expect(() => loadChecked(scene)).not.toThrow();
 
     for (const name of readdirSync(join(folder, "code/src"))) {
       const file = join(folder, "code/src", name);
       writeFileSync(file, readFileSync(file, "utf8").replaceAll("RetryWorker", "RetryRunner"));
     }
-    expect(() => loadChecked(folder)).toThrow(
+    expect(() => loadChecked(scene)).toThrow(
       'Element "worker": "src/retry-worker.ts#RetryWorker" is not in the code; ' +
         "the file contains src/retry-worker.ts#RetryRunner",
     );

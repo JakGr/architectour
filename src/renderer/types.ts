@@ -48,7 +48,7 @@ export interface DecisionAction extends TimedAction {
   alternative: string;
   reason: string;
   anchor?: string;
-  /** Where a person wrote down the reason. "file" is relative to the scene, "quote" is word for word. */
+  /** Where a person wrote down the reason. The quote is word for word. */
   source?: { file: string; quote: string };
 }
 
@@ -61,11 +61,11 @@ export interface SceneStep {
   actions: Action[];
 }
 
-/** The content of a scene.json file. */
+/** The content of a scene file. Paths are relative to the example folder, the parent of "scenes". */
 export interface Scene {
   formatVersion: string;
   title: string;
-  /** Project file of the explained code, relative to the scene file. */
+  /** Project file of the explained code. */
   code?: string;
   elements: SceneElement[];
   relations: Relation[];

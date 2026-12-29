@@ -30,7 +30,7 @@ Actions
 - "anchor" is the element that a text points at. Texts about the whole picture have none.`;
 
 export interface SourceText {
-  /** Relative to the folder of the scene. */
+  /** Relative to the example folder. */
   file: string;
   content: string;
 }

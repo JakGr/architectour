@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import sceneJson from "../examples/payment-retry/scene.json";
+import sceneJson from "../examples/payment-retry/scenes/payment-retry.json";
 import type { EdgeKind, SystemModel } from "../src/extractor/model.ts";
 import { extractTypeScript } from "../src/extractor/typescript.ts";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import sceneJson from "../examples/payment-retry/scene.json";
+import sceneJson from "../examples/payment-retry/scenes/payment-retry.json";
 import { computeLayout } from "../src/layout/layout.ts";
 import { render } from "../src/renderer/render.ts";
 import { measure, wrap } from "../src/renderer/text.ts";

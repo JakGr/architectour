@@ -11,24 +11,24 @@ Needs Node.js. The export also needs Microsoft Edge, and ffmpeg on the PATH.
 ```
 npm install
 npm run dev     # starts a local server; open the printed address
-npm run export  # writes out/payment-retry.mp4, without a server
+npm run export  # writes out/payment-retry/payment-retry.mp4, without a server
 npm run check   # compares the scene with the sample code; the export does this too
 npm run extract # writes the system model of the sample code to out/model.json
 npm test
 
-npm run export -- examples/p-queue   # check and export take the folder of a scene
+npm run export -- examples/p-queue   # check and export take an example folder or a single scene file
 ```
 
 ### Let Claude draft a scene
 
-Needs [Claude Code](https://claude.com/claude-code) with a login. **This sends the code to Anthropic.** Put a TypeScript project into `<folder>/code`, with its `tsconfig.json`.
+Needs [Claude Code](https://claude.com/claude-code) with a login. **This sends the code to Anthropic.** Put a TypeScript project into `<folder>/code`, with its `tsconfig.json`. A folder can have any number of scenes, one file each in `<folder>/scenes`.
 
 ```
-npm run draft -- <folder> "<topic>"   # writes scene.draft.json and out/<name>.draft.mp4
-npm run approve -- <folder>           # shows all texts; turns the draft into scene.json if you agree
+npm run draft -- <folder> "<topic>"                   # writes scenes/<title>.draft.json and a draft video in out/
+npm run approve -- <folder>/scenes/<title>.draft.json # shows all texts; makes the draft final if you agree
 ```
 
-Approving replaces an existing `scene.json`.
+Neither command overwrites an existing scene. Git ignores drafts.
 
 ## Documentation
 

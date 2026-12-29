@@ -10,8 +10,9 @@ import { renderPngs } from "./frames.ts";
 const FPS = 30;
 const SIZE = { width: 1920, height: 1080 };
 
-/** Writes a checked scene as an MP4 and reports the progress on the console. */
-export async function exportVideo(scene: Scene, output: string): Promise<void> {
+/** Writes a checked scene as an MP4 and reports the progress on the console. Drafts say so in the title. */
+export async function exportVideo(checked: Scene, output: string, isDraft: boolean): Promise<void> {
+  const scene = isDraft ? { ...checked, title: `Draft: ${checked.title}` } : checked;
   const layout = computeLayout(scene);
   const frameCount = Math.round(totalDuration(scene) * FPS);
   const svgs = Array.from({ length: frameCount }, (_, i) => render(scene, layout, i / FPS));

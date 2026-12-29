@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import pQueueJson from "../examples/p-queue/scene.json";
-import sceneJson from "../examples/payment-retry/scene.json";
+import pQueueJson from "../examples/p-queue/scenes/priorities.json";
+import sceneJson from "../examples/payment-retry/scenes/payment-retry.json";
 import { computeLayout } from "../src/layout/layout.ts";
 import { calloutHeight } from "../src/renderer/render.ts";
 import { measure } from "../src/renderer/text.ts";

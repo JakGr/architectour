@@ -23,7 +23,7 @@ In the scene the queue delivers to the worker. In the code the worker asks the q
 
 ## Scene format (draft)
 
-[scene.json](scene.json) is a first draft of the format, not a stable schema.
+[scenes/payment-retry.json](scenes/payment-retry.json) is a first draft of the format, not a stable schema.
 
 - `elements` and `relations` list everything used in any scene, so the layout can be computed once ([ADR 0008](../../docs/decisions/0008-one-layout-per-feature.md)). Positions are not part of the format; they are computed ([ADR 0011](../../docs/decisions/0011-dagre-for-layout.md)).
 - `code` is the project file of the explained code. `ref` links an element to an ID in the system model, and a relation to a call between two such IDs (`kind` selects another relation, such as `creates`). Only elements of kind `external` may omit it.

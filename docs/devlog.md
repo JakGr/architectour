@@ -2,6 +2,17 @@
 
 Newest entry first.
 
+## 2026-12-29: Several scenes per folder
+
+**Done**
+- Scenes moved to `scenes/<name>.json`, one file per topic. Check and export take a folder or a single file.
+- Drafts get a name from their title and never overwrite anything. Videos go to `out/<example>/<name>.mp4`.
+- The player has a list of all scenes, including local drafts. Tested in Edge with the built files and without a web server.
+
+**Next**
+- Have people watch the videos.
+- Try more repos and topics with `npm run draft`.
+
 ## 2026-12-29: M6, scene drafts by Claude
 
 **Done**

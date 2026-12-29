@@ -35,6 +35,12 @@ input {
   flex: 1;
 }
 
+select {
+  max-width: 260px;
+  padding: 8px;
+  font: inherit;
+}
+
 output {
   font-variant-numeric: tabular-nums;
 }

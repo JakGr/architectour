@@ -1,12 +1,14 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkSources } from "../src/checker/sources.ts";
 import { parseAnswer } from "../src/drafter/claude.ts";
-import { draftScene } from "../src/drafter/draft.ts";
+import { draftScene, saveDraft } from "../src/drafter/draft.ts";
 import type { DecisionAction, Scene } from "../src/renderer/types.ts";
 
 const FOLDER = "examples/p-queue";
-const readScene = (): Scene => JSON.parse(readFileSync(`${FOLDER}/scene.json`, "utf8"));
+const readScene = (): Scene => JSON.parse(readFileSync(`${FOLDER}/scenes/priorities.json`, "utf8"));
 const firstDecision = (scene: Scene) =>
   scene.scenes.flatMap((s) => s.actions).find((a): a is DecisionAction => a.type === "decision")!;
 
@@ -48,6 +50,21 @@ describe("draftScene", () => {
     await expect(draftScene(FOLDER, undefined, ask)).rejects.toThrow(/No valid scene after 3 attempts[\s\S]*takes 0 s/);
     expect(prompts).toHaveLength(3);
   });
+});
+
+it("saves drafts under the title and never overwrites a scene or draft", () => {
+  const folder = mkdtempSync(join(tmpdir(), "draft-test-"));
+  try {
+    mkdirSync(join(folder, "scenes"));
+    writeFileSync(join(folder, "scenes", "how-it-works.json"), "approved");
+    const scene = { ...readScene(), title: "How it works?" };
+    const files = [saveDraft(scene, folder), saveDraft(scene, folder)];
+    expect(files.map((file) => basename(file))).toEqual(["how-it-works-2.draft.json", "how-it-works-3.draft.json"]);
+    expect(JSON.parse(readFileSync(files[0]!, "utf8"))).toEqual(scene);
+    expect(readFileSync(join(folder, "scenes", "how-it-works.json"), "utf8")).toBe("approved");
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
 });
 
 describe("checkSources", () => {
