@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "extract": "node src/extractor/main.ts",
     "export": "node src/export/main.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

@@ -1,6 +1,6 @@
 # Example: Payment Retry
 
-An **invented** feature for the video prototype. There is no code behind it.
+An **invented** feature for the video prototype. The code in [code/](code/) was written for it.
 
 **Feature:** when the payment provider times out during checkout, the shop retries the payment without charging the customer twice.
 
@@ -8,6 +8,18 @@ An **invented** feature for the video prototype. There is no code behind it.
 |---|---|---|---|
 | A | One idempotency key per order | Check for an existing charge first | After a timeout, the check can miss a charge still in progress |
 | B | Retry from a queue | Retry inside the request | The customer does not wait, and retries survive a restart |
+
+## Code
+
+```
+node examples/payment-retry/code/src/main.ts
+```
+
+The demo provider charges the customer, but its first answer gets lost. The worker retries with the same key, so there is one charge.
+
+Simplifications: orders and queue are JSON files for a single process, the caller decides when the worker runs, and there is no limit on retries.
+
+In the scene the queue delivers to the worker. In the code the worker asks the queue, so the call goes the other way.
 
 ## Scene format (draft)
 

@@ -2,6 +2,22 @@
 
 Newest entry first.
 
+## 2026-12-29: M3, sample code and extractor
+
+**Done**
+- Accepted ADR 0010: TypeScript and the compiler API for the prototype (answers O4 and O5).
+- Wrote the payment retry feature as a small TypeScript project with tests. Key and queue survive a restart, as the scene claims.
+- Built the extractor (`npm run extract`). It finds files, classes, interfaces, functions and methods, and the relations imports, calls, creates, extends and implements, each with its line.
+- All six components of the scene are in the model at the right line, and there is a call behind every relation.
+
+**Learned**
+- TypeScript 7 has a new API that talks to a local compiler process through a pipe. No extra package is needed.
+- The expected mismatch is real: the scene shows queue to worker, the code calls from worker to queue.
+- Known gap: calls of function values, such as callbacks, have no fixed target and are missing from the model.
+
+**Next**
+- M4: references from the scene to the model, and the checker.
+
 ## 2026-12-29: M2, MP4 export
 
 **Done**

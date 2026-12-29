@@ -14,8 +14,6 @@ IDs O1 to O17 match the [concept](../Architecture-Tour-Design-Decisions.md), sec
 
 | ID | Question | Notes |
 |---|---|---|
-| O4 | Starting language? | Java, TypeScript, Python, C#, ... |
-| O5 | Must extraction run without VS Code (CI, MCP)? | If so, own LSP client or SCIP is needed earlier |
 | O6 | Typical codebase size? | Affects the query strategy |
 | O7 | Do LSP queries deliver enough, fast enough? | Spike: type/call hierarchy, latency, module dependencies; one language, two sample repos |
 
@@ -48,5 +46,7 @@ IDs O1 to O17 match the [concept](../Architecture-Tour-Design-Decisions.md), sec
 
 | ID | Question | Answer |
 |---|---|---|
+| O4 | Starting language? | TypeScript for the prototype, [ADR 0010](decisions/0010-typescript-compiler-api-first.md) |
+| O5 | Must extraction run without VS Code? | Yes for the prototype, [ADR 0010](decisions/0010-typescript-compiler-api-first.md) |
 | O11 | Renderer technology? | Own SVG renderer, [ADR 0009](decisions/0009-own-svg-renderer.md) |
 | O19 | Which example feature does the prototype explain? | An invented one: [payment retry](../examples/payment-retry/README.md) |

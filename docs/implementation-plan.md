@@ -43,6 +43,8 @@ handwritten scene.json ------------------+                                      
 
 ### M3: Sample repo and extractor
 
+**Status:** done, 2026-12-29.
+
 - Write the payment retry feature as a small, runnable TypeScript project (about 6 files) with tests. This turns the invented example into real code.
 - The extractor reads it with the TypeScript compiler API and writes `model.json`: files, classes, functions, imports and calls, with file and line.
 - The extractor sits behind one interface, so LSP or SCIP can replace it later.
