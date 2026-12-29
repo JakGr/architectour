@@ -1,0 +1,80 @@
+{
+  "formatVersion": "0.1",
+  "title": "Payment retry",
+  "elements": [
+    { "id": "checkout", "label": "Checkout", "kind": "component" },
+    { "id": "payment", "label": "PaymentService", "kind": "component" },
+    { "id": "orders", "label": "Order DB", "kind": "database" },
+    { "id": "queue", "label": "Retry queue", "kind": "queue" },
+    { "id": "worker", "label": "RetryWorker", "kind": "component" },
+    { "id": "provider", "label": "Payment provider", "kind": "external" }
+  ],
+  "relations": [
+    { "id": "checkout-payment", "from": "checkout", "to": "payment", "label": "pay" },
+    { "id": "payment-orders", "from": "payment", "to": "orders", "label": "store key" },
+    { "id": "payment-provider", "from": "payment", "to": "provider", "label": "charge" },
+    { "id": "payment-queue", "from": "payment", "to": "queue", "label": "enqueue" },
+    { "id": "queue-worker", "from": "queue", "to": "worker", "label": "deliver" },
+    { "id": "worker-payment", "from": "worker", "to": "payment", "label": "retry" }
+  ],
+  "scenes": [
+    {
+      "id": "context",
+      "duration": 6,
+      "actions": [
+        { "at": 0, "type": "show", "targets": ["checkout", "payment", "orders", "queue", "worker", "provider"] },
+        { "at": 0.5, "type": "text", "text": "Retry a payment when the provider times out, without charging twice." }
+      ]
+    },
+    {
+      "id": "flow",
+      "duration": 12,
+      "actions": [
+        { "at": 0, "type": "text", "anchor": "checkout", "text": "Checkout hands the payment to PaymentService." },
+        { "at": 0, "type": "flow", "targets": ["checkout-payment", "payment-orders"] },
+        { "at": 3.5, "type": "text", "anchor": "provider", "text": "The provider times out. The attempt goes into a queue." },
+        { "at": 3.5, "type": "flow", "targets": ["payment-provider", "payment-queue"] },
+        { "at": 8.5, "type": "text", "anchor": "worker", "text": "A worker tries again later." },
+        { "at": 8.5, "type": "flow", "targets": ["queue-worker", "worker-payment", "payment-provider"] }
+      ]
+    },
+    {
+      "id": "decision-idempotency",
+      "duration": 10,
+      "actions": [
+        { "at": 0, "type": "dim", "targets": ["checkout", "queue", "worker"] },
+        { "at": 0, "type": "highlight", "targets": ["payment", "orders", "provider"] },
+        {
+          "at": 0.5, "type": "decision", "anchor": "orders",
+          "choice": "One idempotency key per order",
+          "alternative": "Check for an existing charge first",
+          "reason": "After a timeout, the check can miss a charge still in progress."
+        }
+      ]
+    },
+    {
+      "id": "decision-queue",
+      "duration": 9,
+      "actions": [
+        { "at": 0, "type": "dim", "targets": ["orders", "provider"] },
+        { "at": 0, "type": "highlight", "targets": ["queue", "worker"] },
+        {
+          "at": 0.5, "type": "decision", "anchor": "queue",
+          "choice": "Retry from a queue",
+          "alternative": "Retry inside the request",
+          "reason": "The customer does not wait, and retries survive a restart."
+        }
+      ]
+    },
+    {
+      "id": "consequences",
+      "duration": 8,
+      "actions": [
+        { "at": 0, "type": "highlight", "targets": ["worker", "orders"] },
+        { "at": 0, "type": "text", "anchor": "worker", "text": "Reuse the stored key on every retry." },
+        { "at": 4, "type": "highlight", "targets": ["provider"] },
+        { "at": 4, "type": "text", "anchor": "provider", "text": "A new provider must support idempotency keys." }
+      ]
+    }
+  ]
+}

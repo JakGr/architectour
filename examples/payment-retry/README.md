@@ -1,0 +1,21 @@
+# Example: Payment Retry
+
+An **invented** feature for the video prototype. There is no code behind it.
+
+**Feature:** when the payment provider times out during checkout, the shop retries the payment without charging the customer twice.
+
+| Decision | Choice | Alternative | Reason |
+|---|---|---|---|
+| A | One idempotency key per order | Check for an existing charge first | After a timeout, the check can miss a charge still in progress |
+| B | Retry from a queue | Retry inside the request | The customer does not wait, and retries survive a restart |
+
+## Scene format (draft)
+
+[scene.json](scene.json) is a first draft of the format, not a stable schema.
+
+- `elements` and `relations` list everything used in any scene, so the layout can be computed once ([ADR 0008](../../docs/decisions/0008-one-layout-per-feature.md)). Positions are not part of this file.
+- `scenes` run one after another. `duration` and `at` are in seconds; `at` is relative to the start of the scene.
+- `actions` use a small effect vocabulary: `show`, `dim`, `highlight`, `flow`, `text`, `decision`. `targets` are element or relation IDs.
+- Highlights and dimming last until the end of the scene. Shown elements stay visible.
+- A text stays visible until the next text or the end of the scene.
+- Reading time is estimated as 1 second plus 1 second per 3 words. This is an assumption to test in the prototype.

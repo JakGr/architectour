@@ -1,0 +1,22 @@
+# ArchitekTour Agent
+
+Turns the architecture of an existing codebase into short, animated explanations, so people can understand and keep working on code they did not write (AI-generated or human-written).
+
+**Status:** concept phase, no code yet.
+
+## Documentation
+
+| Document | Purpose |
+|---|---|
+| [Concept](Architecture-Tour-Design-Decisions.md) | Original concept: positioning, components, research, sources |
+| [Decisions](docs/decisions/README.md) | Architecture decision records (ADRs) |
+| [Open questions](docs/open-questions.md) | What is undecided, and what it blocks |
+| [Payment retry example](examples/payment-retry/README.md) | Invented feature and draft scene JSON for the video prototype |
+| [User stories](docs/user-stories.md) | Draft stories |
+| [Devlog](docs/devlog.md) | Chronological log of work and findings |
+
+## Non-goals (for now)
+
+- Gamification: optional later layer
+- A pure PR-review tool
+- Manually maintained diagrams

@@ -1,0 +1,52 @@
+# Open Questions
+
+IDs O1 to O17 match the [concept](../Architecture-Tour-Design-Decisions.md), section 8. New questions continue the numbering. This file is the current list; answered questions move to the bottom with a link to the result.
+
+## Needed for the video prototype
+
+| ID | Question | Notes |
+|---|---|---|
+| O12 | Layout engine for the one-time feature layout? | ELK, dagre, D2 engines; not compared yet |
+| O13 | Where does the export run, locally or in the cloud? | Check that ffmpeg and a browser for SVG rendering are available |
+| O14 | Resolution, frame rate, font, colours, accessibility? | Contrast and subtitle size matter |
+
+## Needed for the extraction spike
+
+| ID | Question | Notes |
+|---|---|---|
+| O4 | Starting language? | Java, TypeScript, Python, C#, ... |
+| O5 | Must extraction run without VS Code (CI, MCP)? | If so, own LSP client or SCIP is needed earlier |
+| O6 | Typical codebase size? | Affects the query strategy |
+| O7 | Do LSP queries deliver enough, fast enough? | Spike: type/call hierarchy, latency, module dependencies; one language, two sample repos |
+
+## Product
+
+| ID | Question | Notes |
+|---|---|---|
+| O1 | Product, open-source project, or research/learning project? | |
+| O2 | Target group: teams with AI-generated code or legacy codebases? | |
+| O3 | Which viewpoints first? | Suggestion: context to components, change impact, decisions |
+
+## Content
+
+| ID | Question | Notes |
+|---|---|---|
+| O8 | Source of scenes? | Static call hierarchies/tests, runtime traces, or AI suggestion with verification |
+| O9 | Source of the target state? | ADRs, ArchUnit rules, Structurizr |
+| O10 | How do design decisions get into scenes? | ADRs, comments/commits, manual overlay, or LLM draft with approval |
+| O18 | How do overlay references survive refactoring? | Follows from [ADR 0001](decisions/0001-derive-structure-from-code.md) |
+
+## Later
+
+| ID | Question | Notes |
+|---|---|---|
+| O15 | Voice narration, and which engine? | Deferred by [ADR 0006](decisions/0006-short-silent-feature-videos.md) |
+| O16 | Project licence? | Matters if Remotion or similar is used |
+| O17 | Visualise the component overview as a whiteboard? | |
+
+## Answered
+
+| ID | Question | Answer |
+|---|---|---|
+| O11 | Renderer technology? | Own SVG renderer, [ADR 0009](decisions/0009-own-svg-renderer.md) |
+| O19 | Which example feature does the prototype explain? | An invented one: [payment retry](../examples/payment-retry/README.md) |
