@@ -2,6 +2,19 @@
 
 Newest entry first.
 
+## 2026-12-29: Usage guide
+
+**Done**
+- Rewrote the README as a guide: setup, a video about your own code in four steps, all commands, and what the check covers.
+
+**Not verified yet**
+- `npm run approve` has only been tested up to the question to the user, not with a real approval.
+- The Vite server is set to 127.0.0.1, but nobody has confirmed that it listens only there.
+
+**Next**
+- Approve or reject the draft about the rate limit of p-queue.
+- Try the tool on a project of our own, and have people watch the videos.
+
 ## 2026-12-29: Several scenes per folder
 
 **Done**
