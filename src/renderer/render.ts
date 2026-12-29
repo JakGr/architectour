@@ -15,6 +15,7 @@ const COLORS = {
   highlight: "#1d5fd1",
   highlightFill: "#e3edfd",
   flow: "#c2410c",
+  failed: "#b00020",
   callout: "#1b2430",
   calloutText: "#ffffff",
   calloutMuted: "#c3ccd8",
@@ -105,23 +106,37 @@ function renderRelation(relation: Relation, scene: Scene, layout: Layout, state:
 
   const [start, end] = endpoints(relation, layout);
   const flowing = state.flows.has(relation.id);
-  const highlight = state.highlighted.get(relation.id) ?? 0;
+  const failed = state.failed.get(relation.id) ?? 0;
+  const highlight = (state.highlighted.get(relation.id) ?? 0) * (1 - failed);
   const label = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 + 9 };
-  const draw = (color: string, width: number) =>
-    arrow(start, end, color, width) +
+  const draw = (color: string, width: number, dashed = false) =>
+    arrow(start, end, color, width, dashed) +
     (relation.label
       ? `<g stroke="${COLORS.background}" stroke-width="12" stroke-linejoin="round" paint-order="stroke">` +
         `${lines([relation.label], label.x, label.y, 26, 400, color, "middle")}</g>`
       : "");
   return (
     `<g opacity="${num(opacity)}">` +
-    (flowing ? draw(COLORS.flow, 6) : draw(COLORS.line, 3)) +
+    (flowing ? draw(COLORS.flow, 6) : failed < 1 ? `<g opacity="${num(1 - failed)}">${draw(COLORS.line, 3)}</g>` : "") +
+    (failed > 0 ? `<g opacity="${num(failed)}">${draw(COLORS.failed, 6, true)}${failureMark(start, end)}</g>` : "") +
     (highlight > 0 && !flowing ? `<g opacity="${num(highlight)}">${draw(COLORS.highlight, 6)}</g>` : "") +
     "</g>"
   );
 }
 
-function arrow(start: Point, end: Point, color: string, width: number): string {
+/** Cross between the label and the arrow head, so that a failure does not rely on colour alone. */
+function failureMark(start: Point, end: Point): string {
+  const x = start.x + (end.x - start.x) * 0.78;
+  const y = start.y + (end.y - start.y) * 0.78;
+  const arm = 8;
+  return (
+    `<circle cx="${num(x)}" cy="${num(y)}" r="20" fill="${COLORS.failed}" stroke="#ffffff" stroke-width="4"/>` +
+    `<path d="M${num(x - arm)} ${num(y - arm)}L${num(x + arm)} ${num(y + arm)}M${num(x + arm)} ${num(y - arm)}L${num(x - arm)} ${num(y + arm)}" ` +
+    `stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>`
+  );
+}
+
+function arrow(start: Point, end: Point, color: string, width: number, dashed: boolean): string {
   const { x: ux, y: uy } = direction(start, end);
   const length = 22;
   const half = 11;
@@ -132,7 +147,7 @@ function arrow(start: Point, end: Point, color: string, width: number): string {
     { x: base.x + uy * half, y: base.y - ux * half },
   ];
   return (
-    `<path d="M${pt(start)}L${pt(base)}" stroke="${color}" stroke-width="${width}"/>` +
+    `<path d="M${pt(start)}L${pt(base)}" stroke="${color}" stroke-width="${width}"${dashed ? ' stroke-dasharray="14 9"' : ""}/>` +
     `<polygon points="${head.map(pt).join(" ")}" fill="${color}"/>`
   );
 }

@@ -2,6 +2,17 @@
 
 Newest entry first.
 
+## 2026-12-29: Failed calls
+
+**Done**
+- Added the `fail` action to the scene format and renderer. The provider timeout in the payment retry scene now ends in a dashed red arrow with a cross.
+
+**Learned**
+- A timeout is not a call that never arrived: the provider may still charge, which is the reason for the idempotency key. The dot therefore reaches the provider before the mark appears.
+
+**Next**
+- M2: MP4 export. Needs ffmpeg and `playwright-core`.
+
 ## 2026-12-29: M1, renderer and browser player
 
 **Done**

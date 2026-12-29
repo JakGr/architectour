@@ -1,7 +1,7 @@
 import type { Layout, Scene } from "./types";
 
 const KINDS = ["component", "database", "queue", "external"];
-const TARGET_ACTIONS = ["show", "dim", "highlight", "flow"];
+const TARGET_ACTIONS = ["show", "dim", "highlight", "flow", "fail"];
 
 /**
  * Checks what the renderer relies on: known kinds and actions, resolvable IDs, and a position for
@@ -42,7 +42,8 @@ export function validate(sceneInput: unknown, layoutInput: unknown): { scene: Sc
         }
       } else if (TARGET_ACTIONS.includes(action.type)) {
         for (const target of action.targets) {
-          const known = action.type === "flow" ? relations.has(target) : ids.has(target);
+          const relationOnly = action.type === "flow" || action.type === "fail";
+          const known = relationOnly ? relations.has(target) : ids.has(target);
           if (!known) problems.push(`${where}: unknown target "${target}"`);
         }
       } else {

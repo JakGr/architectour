@@ -15,8 +15,9 @@ An **invented** feature for the video prototype. There is no code behind it.
 
 - `elements` and `relations` list everything used in any scene, so the layout can be computed once ([ADR 0008](../../docs/decisions/0008-one-layout-per-feature.md)). Positions are in [layout.json](layout.json), set by hand for now.
 - `scenes` run one after another. `duration` and `at` are in seconds; `at` is relative to the start of the scene.
-- `actions` use a small effect vocabulary: `show`, `dim`, `highlight`, `flow`, `text`, `decision`. `targets` are element or relation IDs.
+- `actions` use a small effect vocabulary: `show`, `dim`, `highlight`, `flow`, `fail`, `text`, `decision`. `targets` are element or relation IDs.
 - A relation appears together with its two elements, unless a `show` action names it.
 - Highlights and dimming last until the end of the scene. Shown elements stay visible.
+- `fail` is a call without a successful result, for example a timeout. The call still travels to its target, because it may have arrived; then the relation is marked as failed until it is used again or the scene ends.
 - A text stays visible until the next text or the end of the scene.
 - Reading time is estimated as 1 second plus 1 second per 3 words. This is an assumption to test in the prototype.

@@ -19,7 +19,7 @@ interface TimedAction {
 }
 
 export interface TargetAction extends TimedAction {
-  type: "show" | "dim" | "highlight" | "flow";
+  type: "show" | "dim" | "highlight" | "flow" | "fail";
   targets: string[];
 }
 

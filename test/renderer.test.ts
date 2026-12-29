@@ -4,6 +4,7 @@ import sceneJson from "../examples/payment-retry/scene.json";
 import { calloutBox, render } from "../src/renderer/render";
 import { measure, wrap } from "../src/renderer/text";
 import { stateAt, totalDuration } from "../src/renderer/timeline";
+import type { Scene } from "../src/renderer/types";
 import { validate } from "../src/renderer/validate";
 
 const { scene, layout } = validate(sceneJson, layoutJson);
@@ -52,14 +53,34 @@ describe("timeline", () => {
     expect(stateAt(scene, 29, false).highlighted.get("queue")).toBe(1);
   });
 
+  it("marks a failed call after its trip, until the relation is used again", () => {
+    // The call starts at 9.5 s and takes 1.1 s. The relation is used again at 16.7 s.
+    const at = (t: number) => stateAt(scene, t, false);
+    expect(at(10).flows.has("payment-provider")).toBe(true);
+    expect(at(10).failed.get("payment-provider") ?? 0).toBe(0);
+    expect(at(12).failed.get("payment-provider")).toBe(1);
+    expect(at(17).flows.has("payment-provider")).toBe(true);
+    expect(at(17).failed.get("payment-provider") ?? 0).toBe(0);
+  });
+
+  it("shows a failure mark even if the scene is short, and ends it with the scene", () => {
+    const step = (id: string, actions: Scene["scenes"][number]["actions"]) => ({ id, duration: 1, actions });
+    const short: Scene = {
+      ...scene,
+      scenes: [step("a", [{ at: 0, type: "fail", targets: ["payment-provider"] }]), step("b", [])],
+    };
+    expect(stateAt(short, 0.75, false).failed.get("payment-provider")).toBe(1);
+    expect(stateAt(short, 1, false).failed.get("payment-provider") ?? 0).toBe(0);
+  });
+
   it("never shows two text boxes at once", () => {
     for (const t of times) expect(stateAt(scene, t, false).callouts.length).toBeLessThanOrEqual(1);
   });
 
   it("uses only full steps with reduced motion", () => {
     for (const t of times) {
-      const { shown, dimmed, highlighted, callouts } = stateAt(scene, t, true);
-      const levels = [...shown.values(), ...dimmed.values(), ...highlighted.values(), ...callouts.map((c) => c.opacity)];
+      const { shown, dimmed, highlighted, failed, callouts } = stateAt(scene, t, true);
+      const levels = [...shown.values(), ...dimmed.values(), ...highlighted.values(), ...failed.values(), ...callouts.map((c) => c.opacity)];
       expect(levels.every((level) => level === 1)).toBe(true);
     }
   });

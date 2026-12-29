@@ -33,7 +33,8 @@
         { "at": 0, "type": "text", "anchor": "checkout", "text": "Checkout hands the payment to PaymentService." },
         { "at": 0, "type": "flow", "targets": ["checkout-payment", "payment-orders"] },
         { "at": 3.5, "type": "text", "anchor": "provider", "text": "The provider times out. The attempt goes into a queue." },
-        { "at": 3.5, "type": "flow", "targets": ["payment-provider", "payment-queue"] },
+        { "at": 3.5, "type": "fail", "targets": ["payment-provider"] },
+        { "at": 5.5, "type": "flow", "targets": ["payment-queue"] },
         { "at": 8.5, "type": "text", "anchor": "worker", "text": "A worker tries again later." },
         { "at": 8.5, "type": "flow", "targets": ["queue-worker", "worker-payment", "payment-provider"] }
       ]

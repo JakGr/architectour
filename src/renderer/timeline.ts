@@ -1,4 +1,4 @@
-import type { DecisionAction, Scene, TextAction } from "./types";
+import type { DecisionAction, Scene, SceneStep, TextAction } from "./types";
 
 const FADE = 0.4;
 const TEXT_FADE = 0.25;
@@ -12,6 +12,8 @@ export interface FrameState {
   highlighted: Map<string, number>;
   /** Relations a flow is passing through, with the progress along the relation. */
   flows: Map<string, number>;
+  /** 0 to 1 per relation whose call has failed. */
+  failed: Map<string, number>;
   callouts: { action: TextAction | DecisionAction; opacity: number }[];
 }
 
@@ -31,6 +33,25 @@ function add(map: Map<string, number>, id: string, value: number): void {
   if (value > 0) map.set(id, Math.min(1, (map.get(id) ?? 0) + value));
 }
 
+/** One trip along one relation. Times are relative to the start of the scene. */
+interface Pass {
+  id: string;
+  start: number;
+  length: number;
+  fails: boolean;
+}
+
+function passesOf(step: SceneStep): Pass[] {
+  return step.actions.flatMap((action) => {
+    if (action.type !== "flow" && action.type !== "fail") return [];
+    const fails = action.type === "fail";
+    // A failure keeps one extra slot free, so that its mark is visible before the scene ends.
+    const slots = action.targets.length + (fails ? 1 : 0);
+    const length = Math.min(FLOW_STEP, (step.duration - action.at) / slots);
+    return action.targets.map((id, i) => ({ id, start: action.at + i * length, length, fails }));
+  });
+}
+
 /** Derives everything visible at time `t` from the scene alone, without looking at earlier frames. */
 export function stateAt(scene: Scene, t: number, reducedMotion: boolean): FrameState {
   const fade = reducedMotion ? 0 : FADE;
@@ -41,6 +62,7 @@ export function stateAt(scene: Scene, t: number, reducedMotion: boolean): FrameS
     dimmed: new Map(),
     highlighted: new Map(),
     flows: new Map(),
+    failed: new Map(),
     callouts: [],
   };
 
@@ -62,14 +84,6 @@ export function stateAt(scene: Scene, t: number, reducedMotion: boolean): FrameS
           for (const id of action.targets) add(action.type === "dim" ? state.dimmed : state.highlighted, id, level);
           break;
         }
-        case "flow": {
-          const length = Math.min(FLOW_STEP, (sceneEnd - start) / action.targets.length);
-          action.targets.forEach((id, i) => {
-            const progress = (t - start - i * length) / length;
-            if (progress >= 0 && progress < 1) state.flows.set(id, progress);
-          });
-          break;
-        }
         case "text":
         case "decision": {
           const end = sceneStart + Math.min(step.duration, ...textStarts.filter((at) => at > action.at));
@@ -79,6 +93,18 @@ export function stateAt(scene: Scene, t: number, reducedMotion: boolean): FrameS
           break;
         }
       }
+    }
+
+    const passes = passesOf(step);
+    for (const { id, start, length, fails } of passes) {
+      const progress = (t - sceneStart - start) / length;
+      if (progress >= 0 && progress < 1) state.flows.set(id, progress);
+      if (!fails) continue;
+      // The mark stays until the relation is used again or the scene ends.
+      const reused = passes.filter((p) => p.id === id && p.start > start).map((p) => p.start);
+      const end = sceneStart + Math.min(step.duration, ...reused);
+      const fadeOut = end < total ? ramp(t, end - textFade, textFade) : 0;
+      add(state.failed, id, ramp(t, sceneStart + start + length, textFade) - fadeOut);
     }
     sceneStart = sceneEnd;
   }
