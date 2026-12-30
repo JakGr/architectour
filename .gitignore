@@ -2,6 +2,9 @@ node_modules/
 dist/
 out/
 *.draft.json
+# Secrets and personal settings
+.env*
+.claude/settings.local.json
 # Own codebases stay local, only the README and the included examples are shared
 /examples/*
 !/examples/README.md
