@@ -14,6 +14,8 @@ export interface FrameState {
   flows: Map<string, number>;
   /** 0 to 1 per relation whose call has failed. */
   failed: Map<string, number>;
+  /** 0 to 1 per element that has been explained. */
+  marked: Map<string, number>;
   callouts: { action: TextAction | DecisionAction; opacity: number }[];
 }
 
@@ -22,7 +24,7 @@ export function totalDuration(scene: Scene): number {
 }
 
 /** Smooth ramp from 0 to 1 that begins at `start`. With a length of 0 it is a hard step. */
-function ramp(t: number, start: number, length: number): number {
+export function ramp(t: number, start: number, length: number): number {
   if (t < start) return 0;
   if (t >= start + length) return 1;
   const x = (t - start) / length;
@@ -69,6 +71,7 @@ export function stateAt(scene: Scene, t: number, reducedMotion: boolean): FrameS
     highlighted: new Map(),
     flows: new Map(),
     failed: new Map(),
+    marked: new Map(),
     callouts: [],
   };
 
@@ -81,6 +84,9 @@ export function stateAt(scene: Scene, t: number, reducedMotion: boolean): FrameS
       switch (action.type) {
         case "show":
           for (const id of action.targets) add(state.shown, id, ramp(t, start, fade));
+          break;
+        case "mark":
+          for (const id of action.targets) add(state.marked, id, ramp(t, start, fade));
           break;
         case "dim":
         case "highlight": {

@@ -1,7 +1,8 @@
 import { Graph, layout as runDagre } from "@dagrejs/dagre";
-import { calloutHeight, edgePath } from "../renderer/render.ts";
+import { featureScenes, overviewScene, type OverviewLayouts } from "../renderer/overview.ts";
+import { calloutHeight, edgePath, elementHeight, FRAME_LABEL_SIZE } from "../renderer/render.ts";
 import { measure } from "../renderer/text.ts";
-import type { CalloutSlot, DecisionAction, Layout, Point, Rect, Scene, TextAction } from "../renderer/types.ts";
+import type { CalloutSlot, DecisionAction, Layout, Overview, Point, Rect, Scene, TextAction } from "../renderer/types.ts";
 
 /** Smallest canvas. Larger scenes get a larger canvas with the same shape, so everything looks smaller. */
 const BASE = { width: 1920, height: 1080 };
@@ -16,7 +17,29 @@ const WIDE_CALLOUT_WIDTHS = [1000, 760, 560];
 /** Free space between a text box and any element. */
 const CALLOUT_GAP = 40;
 
+/** Free space between the frame and the elements in it. The top has room for the label. */
+const FRAME_PADDING = { side: 30, top: 50 };
+/** Key of the frame in the graph. IDs in scene files do not start with a null character. */
+const FRAME = "\0frame";
+/** Areas are wider, so that their summary fits on few lines. */
+const AREA_WIDTH = 440;
+
 type Callout = TextAction | DecisionAction;
+
+/** One layout for the overview and one per feature, see ADR 0015. */
+export function computeOverviewLayouts(overview: Overview): OverviewLayouts {
+  const named = (name: string, scene: Scene): Layout => {
+    try {
+      return computeLayout(scene);
+    } catch (error) {
+      throw new Error(`${name}: ${(error as Error).message}`);
+    }
+  };
+  return {
+    top: named("Overview", overviewScene(overview)),
+    features: featureScenes(overview).map((scene) => named(`Feature "${scene.title}"`, scene)),
+  };
+}
 
 /**
  * Computes one layout for all elements of the scene, see ADR 0008. The same scene always gets the
@@ -43,25 +66,35 @@ function placeElements(
   direction: "TB" | "LR",
   size: { width: number; height: number },
 ): Placed | undefined {
-  const graph = new Graph({ multigraph: true });
+  const graph = new Graph({ multigraph: true, compound: scene.frame !== undefined });
   graph.setGraph({ rankdir: direction, nodesep: 80, ranksep: 110 });
   graph.setDefaultEdgeLabel(() => ({}));
   // The bars of a queue take extra space. One width for all elements looks calmer.
   const width = Math.max(
-    320,
+    scene.elements.some((e) => e.kind === "area") ? AREA_WIDTH : 320,
     ...scene.elements.map((e) => Math.ceil(measure(e.label, 34, 700)) + (e.kind === "queue" ? 110 : 60)),
   );
-  for (const { id } of scene.elements) graph.setNode(id, { width, height: 120 });
+  for (const element of scene.elements) graph.setNode(element.id, { width, height: elementHeight(element, width) });
+  if (scene.frame) {
+    graph.setNode(FRAME, {});
+    for (const id of scene.frame.elements) graph.setParent(id, FRAME);
+  }
   for (const { id, from, to, label = "" } of scene.relations) {
     graph.setEdge(from, to, { width: Math.ceil(measure(label, 26, 400)) + 30, height: 40, labelpos: "c" }, id);
   }
   runDagre(graph);
 
-  const { width: usedWidth = 0, height: usedHeight = 0 } = graph.graph() as { width?: number; height?: number };
+  const { width: graphWidth = 0, height: graphHeight = 0 } = graph.graph() as { width?: number; height?: number };
+  const framed = scene.frame && paddedFrame(scene.frame.elements.map((id) => graph.node(id) as Rect));
+  // The padding of the frame may reach over the edge of the graph.
+  const left = Math.min(0, framed?.x ?? 0);
+  const above = Math.min(0, framed?.y ?? 0);
+  const usedWidth = Math.max(graphWidth, framed ? framed.x + framed.width : 0) - left;
+  const usedHeight = Math.max(graphHeight, framed ? framed.y + framed.height : 0) - above;
   const top = TITLE_HEIGHT;
   if (usedWidth > size.width - 2 * MARGIN || usedHeight > size.height - top - MARGIN) return undefined;
-  const dx = (size.width - usedWidth) / 2;
-  const dy = top + (size.height - top - MARGIN - usedHeight) / 2;
+  const dx = (size.width - usedWidth) / 2 - left;
+  const dy = top + (size.height - top - MARGIN - usedHeight) / 2 - above;
   const move = (p: Point): Point => ({ x: Math.round(p.x + dx), y: Math.round(p.y + dy) });
 
   const nodes: Record<string, Rect> = {};
@@ -76,7 +109,44 @@ function placeElements(
     // The first and last point lie on the borders of the elements; the renderer computes them itself.
     edges[id] = { bends: edge.points.slice(1, -1).map(move), label: move(edge) };
   }
-  return { ...size, nodes, edges };
+  if (!framed) return { ...size, nodes, edges };
+
+  const frame = { ...framed, ...move(framed) };
+  const outside = scene.elements.filter(({ id }) => !scene.frame!.elements.includes(id));
+  if (outside.some(({ id }) => overlaps(frame, nodes[id]!, 10))) return undefined;
+  const paths = scene.relations.flatMap((relation) => samples(edgePath(relation, { nodes, edges })));
+  const label = placeFrameLabel(scene.frame!.label, frame, Object.values(nodes), paths);
+  return label && { ...size, nodes, edges, frame: { ...frame, label } };
+}
+
+/** Prefers the inside of the frame. Undefined if arrows or elements are in the way everywhere. */
+function placeFrameLabel(text: string, frame: Rect, nodes: Rect[], paths: Point[]): Point | undefined {
+  const left = frame.x + 28;
+  const right = frame.x + frame.width - 28 - measure(text, FRAME_LABEL_SIZE, 700);
+  const heights = [frame.y + 38, frame.y - 14, frame.y + frame.height + 34];
+  return heights
+    .flatMap((y) => [{ x: left, y }, { x: right, y }])
+    .find((label) => {
+      const rect = frameLabelRect(text, label);
+      const free = rect.y >= TITLE_HEIGHT || label.y > frame.y;
+      return free && !nodes.some((node) => overlaps(rect, node, 0)) && !paths.some((p) => contains(rect, p, 6));
+    });
+}
+
+function frameLabelRect(text: string, label: Point): Rect {
+  return { x: label.x, y: label.y - 24, width: measure(text, FRAME_LABEL_SIZE, 700), height: 30 };
+}
+
+/** The frame around elements, whose positions are centres as dagre returns them. */
+function paddedFrame(centres: Rect[]): Rect {
+  const x = Math.min(...centres.map((r) => r.x - r.width / 2)) - FRAME_PADDING.side;
+  const y = Math.min(...centres.map((r) => r.y - r.height / 2)) - FRAME_PADDING.top;
+  return {
+    x,
+    y,
+    width: Math.max(...centres.map((r) => r.x + r.width / 2)) + FRAME_PADDING.side - x,
+    height: Math.max(...centres.map((r) => r.y + r.height / 2)) + FRAME_PADDING.side - y,
+  };
 }
 
 /** Undefined if a text box has no free place. */
@@ -92,6 +162,8 @@ function placeCallouts(scene: Scene, placed: Placed): { layout: Layout; cost: nu
     const width = measure(label, 26, 400);
     return { x: x - width / 2, y: y - 15, width, height: 30 };
   });
+
+  if (scene.frame && placed.frame) labels.push(frameLabelRect(scene.frame.label, placed.frame.label));
 
   const callouts: Record<string, CalloutSlot> = {};
   let defaultCallout: CalloutSlot = { x: MARGIN, y: TITLE_HEIGHT, width: 1000 };

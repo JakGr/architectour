@@ -2,7 +2,7 @@
 
 Turns the architecture of an existing codebase into short, animated explanations, so people can understand and keep working on code they did not write (AI-generated or human-written).
 
-**Status:** prototype. It makes silent videos of 30 to 60 seconds about one feature of a small TypeScript or Python project, and checks the shown structure against the code.
+**Status:** prototype. It makes silent videos of 30 to 60 seconds about one feature of a small TypeScript or Python project, or of up to 5 minutes about the whole project, and checks the shown structure against the code.
 
 ## Setup
 
@@ -11,7 +11,7 @@ Turns the architecture of an existing codebase into short, animated explanations
 | Node.js (tested with 26) | everything |
 | Microsoft Edge | video export |
 | ffmpeg on the PATH | video export |
-| [Claude Code](https://claude.com/claude-code) with a login | only `npm run draft` |
+| [Claude Code](https://claude.com/claude-code) with a login | only `npm run draft` and `npm run overview` |
 
 ```
 npm install
@@ -76,15 +76,32 @@ npm run export -- examples/my-project
 
 The export checks the scenes again. If the code has changed and a scene no longer matches, it stops and says what is missing.
 
+### A video about the whole codebase
+
+```
+npm run overview -- examples/my-project
+```
+
+The video shows the areas of the codebase and zooms into the 3 to 5 most important features. It takes at most 5 minutes.
+
+**This sends the names of all files and declarations, the Markdown files, and the source files of the chosen features to Anthropic.** Claude is asked once for the plan and once per feature, plus repairs, so it uses more of your limits than a single scene.
+
+The result is `overviews/<title>.draft.json` and a video in `out/my-project/overviews/`. Approve and export it like a scene. For the approval, you also confirm the areas and the choice of features. A codebase without three areas is too small; use `npm run draft` for it.
+
+There is a handwritten example: `npm run export -- examples/payment-retry/overviews/payment-shop.json`.
+
+### Write it by hand
+
 You can also write a scene by hand. The format is described in the [payment retry example](examples/payment-retry/README.md#scene-format-draft).
 
 ## Commands
 
-`<path>` is an example folder, which means all its final scenes, or a single scene file. Without it, the payment retry example is used.
+`<path>` is an example folder, which means all its final scenes and overviews, or a single file. Without it, the payment retry example is used.
 
 | Command | What it does |
 |---|---|
 | `npm run draft -- <folder> ["<topic>"]` | Lets Claude draft a scene and exports a draft video |
+| `npm run overview -- <folder>` | Lets Claude draft a video about the whole codebase and exports it |
 | `npm run approve -- <draft file>` | Shows a draft and makes it final if you agree |
 | `npm run check -- <path>` | Compares scenes with the code; checks reading times and video length |
 | `npm run export -- <path>` | Checks scenes and writes `out/<example>/<scene>.mp4` |
@@ -100,8 +117,9 @@ Git ignores drafts and the `out` folder.
 |---|---|
 | Every element exists in the code, unless it is marked as external | Whether the texts are true |
 | Every arrow between such elements has a matching relation in the code | Whether the label of an arrow fits |
+| Areas of an overview consist of existing files, no file belongs to two, and arrows between areas have a relation in the code | Whether areas and features are well chosen |
 | Quotes behind design decisions exist word for word in a comment, Python docstring or Markdown file (required in drafts) | Whether a decision sums up its quote correctly |
-| Texts stay long enough to read, and the video takes 30 to 60 seconds | Whether the video helps to understand the feature |
+| Texts stay long enough to read, and the video takes 30 to 60 seconds, or at most 5 minutes for an overview | Whether the video helps to understand the feature |
 
 Known gaps: only TypeScript and Python are supported, one language per project. Calls of function values, such as callbacks, are not found. In Python, neither are calls on values of unknown type, `cls()`, and decorators without parentheses.
 

@@ -1,6 +1,6 @@
 import type { ModelNode, SystemModel } from "../extractor/model.ts";
 import { textEnd, totalDuration } from "../renderer/timeline.ts";
-import type { Relation, Scene } from "../renderer/types.ts";
+import type { Relation, Scene, SceneStep } from "../renderer/types.ts";
 
 /** Limits from ADR 0006, in seconds. */
 const MIN_DURATION = 30;
@@ -14,10 +14,15 @@ const SECONDS_TO_NOTICE = 1;
  * problem. Expects a scene that validate() has accepted.
  */
 export function check(scene: Scene, model: SystemModel): string[] {
-  return [...checkElements(scene, model), ...checkRelations(scene, model), ...checkTiming(scene)];
+  return [...checkStructure(scene, model), ...checkLength(scene), ...checkReadingTimes(scene.scenes)];
 }
 
-function checkElements(scene: Scene, model: SystemModel): string[] {
+/** The part of the check that does not depend on the length of the video. */
+export function checkStructure(scene: Pick<Scene, "elements" | "relations">, model: SystemModel): string[] {
+  return [...checkElements(scene, model), ...checkRelations(scene, model)];
+}
+
+function checkElements(scene: Pick<Scene, "elements">, model: SystemModel): string[] {
   return scene.elements.flatMap((element) => {
     const name = `Element "${element.id}"`;
     if (element.ref === undefined) {
@@ -27,7 +32,7 @@ function checkElements(scene: Scene, model: SystemModel): string[] {
   });
 }
 
-function checkRelations(scene: Scene, model: SystemModel): string[] {
+function checkRelations(scene: Pick<Scene, "elements" | "relations">, model: SystemModel): string[] {
   const nodes = new Map(model.nodes.map((node) => [node.id, node]));
   const elementRefs = new Map(scene.elements.map((element) => [element.id, element.ref]));
 
@@ -67,7 +72,7 @@ function checkRelations(scene: Scene, model: SystemModel): string[] {
 }
 
 /** The elements at the ends of the code relation, which may point against the arrow in the scene. */
-function codeDirection(relation: Relation): { from: string; to: string } {
+export function codeDirection(relation: Pick<Relation, "from" | "to" | "reversed">): { from: string; to: string } {
   return relation.reversed ? { from: relation.to, to: relation.from } : relation;
 }
 
@@ -87,13 +92,15 @@ function missing(id: string, model: SystemModel): string {
   return `"${id}" is not in the code; ${hint}`;
 }
 
-function checkTiming(scene: Scene): string[] {
-  const problems: string[] = [];
+function checkLength(scene: Scene): string[] {
   const total = totalDuration(scene);
-  if (total < MIN_DURATION || total > MAX_DURATION) {
-    problems.push(`The video takes ${seconds(total)}, allowed are ${MIN_DURATION} to ${MAX_DURATION} s`);
-  }
-  for (const step of scene.scenes) {
+  if (total >= MIN_DURATION && total <= MAX_DURATION) return [];
+  return [`The video takes ${seconds(total)}, allowed are ${MIN_DURATION} to ${MAX_DURATION} s`];
+}
+
+export function checkReadingTimes(steps: SceneStep[]): string[] {
+  const problems: string[] = [];
+  for (const step of steps) {
     for (const action of step.actions) {
       if (action.type !== "text" && action.type !== "decision") continue;
       const text = action.type === "text" ? action.text : `${action.choice} ${action.alternative} ${action.reason}`;
@@ -110,6 +117,6 @@ function checkTiming(scene: Scene): string[] {
   return problems;
 }
 
-function seconds(value: number): string {
+export function seconds(value: number): string {
   return `${Math.round(value * 10) / 10} s`;
 }

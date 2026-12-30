@@ -2,6 +2,30 @@
 
 Newest entry first.
 
+## 2026-12-30: M8, overview of the whole codebase
+
+**Done**
+- The user tested and approved the Python support, and chose M8 as the next step.
+- Accepted ADR 0015: one layout per level.
+- New format in `overviews/`: areas, their relations, an intro and features. Wrote one by hand for the payment retry example, a video of 105 seconds with three features.
+- The checker compares areas and their relations with the code, limits the video to 5 minutes and lists files without an area.
+- `npm run overview` lets Claude draft in two stages: areas and features from the structure, then each feature from its files.
+- `check`, `approve`, `export` and the player accept both formats.
+
+**Learned**
+- The feature videos did not change: every frame of the seven existing scenes is identical to before, also with reduced motion.
+- An arrow ran through the label of the frame. The label now looks for a free corner.
+- Of 182 random graphs with a frame, 178 found a layout. The other four, with 6 or 7 elements, were refused with a message.
+- The export of 105 seconds took 49 seconds.
+
+**Not verified yet**
+- No real draft by Claude. The tests use prepared answers.
+- The approval of an overview in a terminal, and overviews in the interactive player.
+- Video length and memory use near the limit of 5 minutes.
+
+**Next**
+- Run `npm run overview` on p-queue and on a larger codebase we did not write.
+
 ## 2026-12-30: Plan for an overview of the whole codebase
 
 **Done**

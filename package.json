@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "extract": "node src/extractor/main.ts",
     "draft": "node src/drafter/main.ts",
+    "overview": "node src/drafter/overview-main.ts",
     "approve": "node src/drafter/approve.ts",
     "check": "node src/checker/main.ts",
     "export": "node src/export/main.ts",

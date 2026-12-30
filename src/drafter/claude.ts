@@ -1,21 +1,19 @@
 import { spawn } from "node:child_process";
-import { DRAFT_SCHEMA } from "./schema.ts";
-
 const TIMEOUT_MINUTES = 10;
 
-/** Sends a prompt to an LLM and returns the parsed JSON answer. */
-export type Ask = (systemPrompt: string, prompt: string) => Promise<unknown>;
+/** Sends a prompt to an LLM and returns the parsed JSON answer, which follows the JSON schema. */
+export type Ask = (systemPrompt: string, prompt: string, schema: object) => Promise<unknown>;
 
 /**
  * Asks Claude through the Claude Code CLI, with the login of the user. Claude gets no tools, no
  * settings and no MCP servers, so it can only answer; text in the analysed code cannot make it act.
  */
-export const askClaude: Ask = (systemPrompt, prompt) =>
+export const askClaude: Ask = (systemPrompt, prompt, schema) =>
   new Promise((resolve, reject) => {
     const cli = spawn(
       "claude",
       [
-        ["--print", "--output-format", "json", "--json-schema", JSON.stringify(DRAFT_SCHEMA)],
+        ["--print", "--output-format", "json", "--json-schema", JSON.stringify(schema)],
         ["--system-prompt", systemPrompt],
         ["--tools", "", "--safe-mode", "--strict-mcp-config", "--no-session-persistence"],
       ].flat(),
@@ -48,6 +46,6 @@ export function parseAnswer(output: string): unknown {
   } catch {
     throw new Error(output.slice(0, 500) || "no output");
   }
-  if (answer.is_error || answer.structured_output === undefined) throw new Error(answer.result || "no scene in the answer");
+  if (answer.is_error || answer.structured_output === undefined) throw new Error(answer.result || "no structured output in the answer");
   return answer.structured_output;
 }

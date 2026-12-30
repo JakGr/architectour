@@ -21,6 +21,16 @@ Simplifications: orders and queue are JSON files for a single process, the calle
 
 In the scene the queue delivers to the worker. In the code the worker asks the queue, so the call goes the other way.
 
+## Overview format (draft)
+
+[overviews/payment-shop.json](overviews/payment-shop.json) explains the whole codebase in one video.
+
+- `areas` are the boxes of the overview. `files` lists files or folders, relative to the folder of the project file. A file may belong to one area only; files without an area are allowed, and the check lists them.
+- `relations` connect areas. Each needs at least one relation in the code between their files, or in the opposite direction with `reversed`.
+- `intro` contains scenes about the areas. It has to show all of them.
+- `features` have the content of a scene file, plus the `area` that the camera zooms into. At least one element must come from this area. Elements of other areas are marked automatically.
+- Zooms, pauses and ticks are generated. They add 4.5 seconds per feature, and 2.5 seconds at the end.
+
 ## Scene format (draft)
 
 [scenes/payment-retry.json](scenes/payment-retry.json) is a first draft of the format, not a stable schema.

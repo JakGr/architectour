@@ -1,0 +1,187 @@
+{
+  "formatVersion": "0.1",
+  "title": "Payment shop: the whole codebase",
+  "code": "code/tsconfig.json",
+  "areas": [
+    { "id": "checkout", "label": "Checkout", "summary": "Takes an order and answers the customer", "files": ["src/checkout.ts"] },
+    { "id": "payments", "label": "Payments", "summary": "Charges the customer through a provider", "files": ["src/payment-service.ts", "src/payment-provider.ts"] },
+    { "id": "retries", "label": "Retries", "summary": "Repeats payments that got no answer", "files": ["src/retry-queue.ts", "src/retry-worker.ts"] },
+    { "id": "storage", "label": "Storage", "summary": "Keeps orders and values in files", "files": ["src/order-db.ts", "src/json-file.ts"] }
+  ],
+  "relations": [
+    { "id": "checkout-payments", "from": "checkout", "to": "payments", "label": "pay" },
+    { "id": "payments-retries", "from": "payments", "to": "retries", "label": "enqueue" },
+    { "id": "retries-payments", "from": "retries", "to": "payments", "label": "retry" },
+    { "id": "payments-storage", "from": "payments", "to": "storage", "label": "update order" },
+    { "id": "retries-storage", "from": "retries", "to": "storage", "label": "save jobs" }
+  ],
+  "intro": [
+    {
+      "id": "areas",
+      "duration": 11,
+      "actions": [
+        { "at": 0, "type": "show", "targets": ["checkout", "payments", "retries", "storage"] },
+        { "at": 0.5, "type": "text", "text": "This small shop takes payments. The code has four areas." },
+        { "at": 6, "type": "text", "text": "The next scenes zoom into three of them." }
+      ]
+    },
+    {
+      "id": "path",
+      "duration": 12,
+      "actions": [
+        { "at": 0, "type": "text", "anchor": "checkout", "text": "Every order starts here and is passed on to Payments." },
+        { "at": 0, "type": "flow", "targets": ["checkout-payments", "payments-storage"] },
+        { "at": 6, "type": "text", "anchor": "retries", "text": "Payments without an answer wait here for another try." },
+        { "at": 6, "type": "flow", "targets": ["payments-retries", "retries-storage", "retries-payments"] }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "area": "payments",
+      "title": "Charge a customer only once",
+      "elements": [
+        { "id": "checkout", "label": "Checkout", "kind": "component", "ref": "src/checkout.ts#Checkout" },
+        { "id": "service", "label": "PaymentService", "kind": "component", "ref": "src/payment-service.ts#PaymentService" },
+        { "id": "provider", "label": "Payment provider", "kind": "external", "ref": "src/payment-provider.ts#PaymentProvider" },
+        { "id": "orders", "label": "Order DB", "kind": "database", "ref": "src/order-db.ts#OrderDb" }
+      ],
+      "relations": [
+        {
+          "id": "checkout-service", "from": "checkout", "to": "service", "label": "pay",
+          "ref": { "from": "src/checkout.ts#Checkout.placeOrder", "to": "src/payment-service.ts#PaymentService.pay" }
+        },
+        {
+          "id": "service-orders", "from": "service", "to": "orders", "label": "get key",
+          "ref": { "from": "src/payment-service.ts#PaymentService.pay", "to": "src/order-db.ts#OrderDb.idempotencyKeyFor" }
+        },
+        {
+          "id": "service-provider", "from": "service", "to": "provider", "label": "charge",
+          "ref": { "from": "src/payment-service.ts#PaymentService.pay", "to": "src/payment-provider.ts#PaymentProvider.charge" }
+        }
+      ],
+      "scenes": [
+        {
+          "id": "flow",
+          "duration": 15,
+          "actions": [
+            { "at": 0, "type": "show", "targets": ["checkout", "service", "provider", "orders"] },
+            { "at": 0.5, "type": "text", "anchor": "service", "text": "PaymentService handles the first attempt and every retry." },
+            { "at": 1, "type": "flow", "targets": ["checkout-service"] },
+            { "at": 5, "type": "text", "anchor": "orders", "text": "Each order has one key. It is stored before the charge." },
+            { "at": 5, "type": "flow", "targets": ["service-orders"] },
+            { "at": 10, "type": "text", "anchor": "provider", "text": "The provider charges at most once per key." },
+            { "at": 10, "type": "flow", "targets": ["service-provider"] }
+          ]
+        },
+        {
+          "id": "decision",
+          "duration": 10,
+          "actions": [
+            { "at": 0, "type": "dim", "targets": ["checkout"] },
+            { "at": 0, "type": "highlight", "targets": ["service", "orders"] },
+            {
+              "at": 0.5, "type": "decision", "anchor": "orders",
+              "choice": "Store the key before the charge",
+              "alternative": "Store it after the charge",
+              "reason": "A retry after a crash uses the same key.",
+              "source": { "file": "code/src/payment-service.ts", "quote": "Stored before the charge, so that a retry after a crash uses the same key." }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "area": "retries",
+      "title": "Try again after a timeout",
+      "elements": [
+        { "id": "service", "label": "PaymentService", "kind": "component", "ref": "src/payment-service.ts#PaymentService" },
+        { "id": "queue", "label": "Retry queue", "kind": "queue", "ref": "src/retry-queue.ts#RetryQueue" },
+        { "id": "worker", "label": "RetryWorker", "kind": "component", "ref": "src/retry-worker.ts#RetryWorker" }
+      ],
+      "relations": [
+        {
+          "id": "service-queue", "from": "service", "to": "queue", "label": "enqueue",
+          "ref": { "from": "src/payment-service.ts#PaymentService.pay", "to": "src/retry-queue.ts#RetryQueue.enqueue" }
+        },
+        {
+          "id": "queue-worker", "from": "queue", "to": "worker", "label": "deliver", "reversed": true,
+          "ref": { "from": "src/retry-worker.ts#RetryWorker.processNext", "to": "src/retry-queue.ts#RetryQueue.peek" }
+        },
+        {
+          "id": "worker-service", "from": "worker", "to": "service", "label": "retry",
+          "ref": { "from": "src/retry-worker.ts#RetryWorker.processNext", "to": "src/payment-service.ts#PaymentService.pay" }
+        }
+      ],
+      "scenes": [
+        {
+          "id": "flow",
+          "duration": 14.5,
+          "actions": [
+            { "at": 0, "type": "show", "targets": ["service", "queue", "worker"] },
+            { "at": 0.5, "type": "text", "anchor": "queue", "text": "After a timeout, the payment goes into this queue." },
+            { "at": 1, "type": "flow", "targets": ["service-queue"] },
+            { "at": 5, "type": "text", "anchor": "worker", "text": "The worker takes the oldest job and pays again." },
+            { "at": 5, "type": "flow", "targets": ["queue-worker", "worker-service"] },
+            { "at": 10, "type": "text", "anchor": "service", "text": "Another timeout puts the payment back into the queue." },
+            { "at": 10, "type": "flow", "targets": ["service-queue"] }
+          ]
+        },
+        {
+          "id": "decision",
+          "duration": 11,
+          "actions": [
+            { "at": 0, "type": "dim", "targets": ["service"] },
+            { "at": 0, "type": "highlight", "targets": ["queue", "worker"] },
+            {
+              "at": 0.5, "type": "decision", "anchor": "worker",
+              "choice": "Remove a job after the payment",
+              "alternative": "Remove it when the worker takes it",
+              "reason": "A crash repeats the job instead of losing it.",
+              "source": { "file": "code/src/retry-worker.ts", "quote": "a crash before this line repeats the job, and the key prevents a second charge." }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "area": "storage",
+      "title": "Keep everything after a restart",
+      "elements": [
+        { "id": "service", "label": "PaymentService", "kind": "component", "ref": "src/payment-service.ts#PaymentService" },
+        { "id": "queue", "label": "Retry queue", "kind": "queue", "ref": "src/retry-queue.ts#RetryQueue" },
+        { "id": "orders", "label": "Order DB", "kind": "database", "ref": "src/order-db.ts#OrderDb" },
+        { "id": "file", "label": "JsonFile", "kind": "component", "ref": "src/json-file.ts#JsonFile" }
+      ],
+      "relations": [
+        {
+          "id": "service-orders", "from": "service", "to": "orders", "label": "mark paid",
+          "ref": { "from": "src/payment-service.ts#PaymentService.pay", "to": "src/order-db.ts#OrderDb.markPaid" }
+        },
+        {
+          "id": "orders-file", "from": "orders", "to": "file", "label": "write",
+          "ref": { "from": "src/order-db.ts#OrderDb.markPaid", "to": "src/json-file.ts#JsonFile.write" }
+        },
+        {
+          "id": "queue-file", "from": "queue", "to": "file", "label": "write",
+          "ref": { "from": "src/retry-queue.ts#RetryQueue.enqueue", "to": "src/json-file.ts#JsonFile.write" }
+        }
+      ],
+      "scenes": [
+        {
+          "id": "flow",
+          "duration": 15.5,
+          "actions": [
+            { "at": 0, "type": "show", "targets": ["service", "queue", "orders", "file"] },
+            { "at": 0.5, "type": "text", "anchor": "orders", "text": "The order database knows the key and status of each order." },
+            { "at": 1, "type": "flow", "targets": ["service-orders", "orders-file"] },
+            { "at": 5.5, "type": "text", "anchor": "file", "text": "JsonFile writes every change to disk, so it survives a restart." },
+            { "at": 5.5, "type": "highlight", "targets": ["file"] },
+            { "at": 10.5, "type": "text", "anchor": "queue", "text": "The retry queue uses the same class for its jobs." },
+            { "at": 10.5, "type": "flow", "targets": ["queue-file"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

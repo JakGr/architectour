@@ -1,6 +1,6 @@
 # Implementation Plan
 
-**Status:** M1 to M6 are built, 2026-12-29. Python was added on 2026-12-30. Confirmed technical choices are recorded in the [ADRs](decisions/README.md); the others below are recommendations that the prototype follows.
+**Status:** M1 to M6 are built, 2026-12-29. Python was added on 2026-12-30, and M8 is built except for its test with Claude. Confirmed technical choices are recorded in the [ADRs](decisions/README.md); the others below are recommendations that the prototype follows.
 
 ## Next steps
 
@@ -12,7 +12,7 @@
 1. **Show the videos to 3 to 5 developers who do not know the code.** Can they explain the feature afterwards? Is the reading time right? This answers the first question of the prototype, which no test can.
 1. **Try our own code and more repos.** Count how often the check rejects a draft and how often a person finds a wrong sentence.
 1. **Fix what these tests show.** Known candidates: the reading direction of the layout, calls of function values, and references that break when code is renamed (O18).
-1. **Build the overview of a whole codebase**, see M8. It reuses the feature videos, so what the tests above show helps here too.
+1. **Finish the overview of a whole codebase**, see M8. The user started it before the tests above. Missing: a real draft by Claude, on p-queue and on a larger codebase.
 1. **Decide the direction.** Product, open source or research (O1), target group (O2), and only then the VS Code extension or further languages.
 
 ## Goal of the first prototype
@@ -104,7 +104,7 @@ scene (drafted by Claude or handwritten) +                                      
 
 ### M8: Overview of the whole codebase
 
-**Status:** not started, 2026-12-30. Goal, zoom, separate command, length and features across areas are decided in [ADR 0014](decisions/0014-overview-video-as-second-format.md); the rest is a recommendation.
+**Status:** steps 1 to 6 are built, 2026-12-30. Step 7 is open: no draft by Claude yet. Goal, zoom, separate command, length and features across areas are decided in [ADR 0014](decisions/0014-overview-video-as-second-format.md), the layout in [ADR 0015](decisions/0015-one-layout-per-level.md); the rest is a recommendation.
 
 A new command explains a whole codebase in one video: first a high-level overview, then the most important features. The video zooms into a box of the overview to show a feature, and zooms out again before the next one.
 
@@ -123,7 +123,7 @@ npm run overview -- examples/my-project
 
 **Steps**
 
-1. **Decide on the layout** in a new ADR. Proposal: one fixed layout per level instead of one per video, extending [ADR 0008](decisions/0008-one-layout-per-feature.md).
+1. **Decide on the layout:** one fixed layout per level ([ADR 0015](decisions/0015-one-layout-per-level.md)).
 2. **Format:** an overview file in its own folder `overviews/` lists the areas, their relations and the features. Each feature names its box and has the content of today's scenes.
 3. **Zoom with a handwritten overview** of the payment retry example. The camera is a function of time ([ADR 0007](decisions/0007-renderer-as-function-of-time.md)), so player and export need no separate solution. With reduced motion, a hard cut replaces the zoom.
 4. **Checker:** an area consists of files or folders that exist, and no file belongs to two areas. A relation between areas needs at least one matching relation in the code. Files without an area are listed, so that nothing is left out unnoticed.
@@ -163,7 +163,7 @@ Setup needed: Node.js for M1, ffmpeg for M2.
 
 ## Risks
 
-- **Drafting sends code to Anthropic.** `npm run draft` must not be used on confidential code without permission, or on files that contain passwords or keys. All other commands process the code locally.
+- **Drafting sends code to Anthropic.** `npm run draft` and `npm run overview` must not be used on confidential code without permission, or on files that contain passwords or keys. All other commands process the code locally.
 - **Analysed code can contain instructions for the LLM.** Claude runs without tools, so they cannot trigger actions, but they could distort the texts of a draft. The approval by a person is the safeguard.
 - **Flow direction differs from code direction.** The scene shows the queue delivering to the worker, but in code the worker may call the queue. The checker must accept a relation backed by a reversed code edge, and the scene must say so explicitly.
 - **SVG does not wrap text.** The renderer needs its own line breaking with known font widths, so we ship one fixed font.

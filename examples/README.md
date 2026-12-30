@@ -6,6 +6,7 @@ Add a codebase that you want to explore. Each one gets its own folder:
 examples/my-project/
   code/      the codebase, with its project file directly inside
   scenes/    created by npm run draft
+  overviews/ created by npm run overview
 ```
 
 ## Requirements for the codebase
@@ -17,8 +18,8 @@ examples/my-project/
   - TypeScript: `tsconfig.json`, which must include the source files. If it extends a package that is not installed, replace it with a simple one, as in [p-queue](p-queue/code/tsconfig.json).
   - Python: `pyproject.toml`. It may be empty.
 - **Not both project files.** If the project has both, copy only the part in one language.
-- **Size:** at most 400,000 characters for `npm run draft`, counting the analysed source files and all Markdown files in `code/`. For a larger project, copy only the part you want to explain.
-- **No secrets, and permission to share:** `npm run draft` sends these files to Anthropic. Remove passwords and keys, and do not use confidential code without permission.
+- **Size:** at most 400,000 characters for `npm run draft`, counting the analysed source files and all Markdown files in `code/`. For a larger project, copy only the part you want to explain. `npm run overview` has this limit per feature instead, and once for the list of files and declarations.
+- **No secrets, and permission to share:** `npm run draft` and `npm run overview` send these files to Anthropic. Remove passwords and keys, and do not use confidential code without permission.
 
 **Recommended**
 

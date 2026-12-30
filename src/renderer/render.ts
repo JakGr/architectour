@@ -19,25 +19,87 @@ const COLORS = {
   callout: "#1b2430",
   calloutText: "#ffffff",
   calloutMuted: "#c3ccd8",
+  explained: "#1a7f4b",
 };
 const DIMMED_OPACITY = 0.25;
 
 /** Returns the SVG for time `t` in seconds. Same arguments, same string. */
 export function render(scene: Scene, layout: Layout, t: number, options: RenderOptions = {}): string {
+  return svgDocument(scene.title, layout, [renderTitle(scene.title), renderPicture(scene, layout, t, options)]);
+}
+
+export function svgDocument(title: string, size: { width: number; height: number }, content: string[]): string {
+  const parts = [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size.width} ${size.height}" ` +
+      `font-family="Inter, sans-serif" role="img" aria-label="${escapeXml(title)}">`,
+    `<rect width="${size.width}" height="${size.height}" fill="${COLORS.background}"/>`,
+    ...content,
+    "</svg>",
+  ];
+  return parts.filter(Boolean).join("\n");
+}
+
+export function renderTitle(title: string): string {
+  return `<text x="60" y="92" font-size="40" font-weight="700" fill="${COLORS.ink}">${escapeXml(title)}</text>`;
+}
+
+/** Everything a scene shows at time `t`, without background and title. */
+export function renderPicture(scene: Scene, layout: Layout, t: number, options: RenderOptions = {}): string {
   const reducedMotion = options.reducedMotion ?? false;
   const state = stateAt(scene, t, reducedMotion);
   const parts = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${layout.width} ${layout.height}" ` +
-      `font-family="Inter, sans-serif" role="img" aria-label="${escapeXml(scene.title)}">`,
-    `<rect width="${layout.width}" height="${layout.height}" fill="${COLORS.background}"/>`,
-    `<text x="60" y="92" font-size="40" font-weight="700" fill="${COLORS.ink}">${escapeXml(scene.title)}</text>`,
+    scene.frame && layout.frame ? renderFrame(scene.frame.label, layout.frame) : "",
     ...scene.relations.map((relation) => renderRelation(relation, scene, layout, state)),
     ...scene.elements.map((element) => renderElement(element, layout, state)),
     ...(reducedMotion ? [] : scene.relations.map((relation) => renderFlowDot(relation, layout, state))),
     ...state.callouts.map(({ action, opacity }) => renderCallout(action, opacity, layout)),
-    "</svg>",
   ];
   return parts.filter(Boolean).join("\n");
+}
+
+function renderFrame(text: string, { x, y, width, height, label }: NonNullable<Layout["frame"]>): string {
+  return (
+    `<rect x="${num(x)}" y="${num(y)}" width="${num(width)}" height="${num(height)}" rx="24" ` +
+    `fill="${COLORS.background}" stroke="${COLORS.line}" stroke-width="3"/>` +
+    lines([text], label.x, label.y, FRAME_LABEL_SIZE, 700, COLORS.line, "start")
+  );
+}
+
+export const FRAME_LABEL_SIZE = 28;
+
+const LABEL_SIZE = 34;
+const NOTE_SIZE = 24;
+
+function noteLines(element: SceneElement, width: number): string[] {
+  return element.note ? wrap(element.note, width - (element.kind === "queue" ? 90 : 48), NOTE_SIZE, 400) : [];
+}
+
+/** Height of the box of an element with the given width. */
+export function elementHeight(element: SceneElement, width: number): number {
+  const count = noteLines(element, width).length;
+  if (count === 0) return 120;
+  return Math.max(120, Math.ceil((LABEL_SIZE + count * NOTE_SIZE) * LINE_HEIGHT) + (element.kind === "database" ? 76 : 56));
+}
+
+/** Label with a note below it, centred as one block. */
+function labelWithNote(element: SceneElement, rect: Rect, note: string[]): string {
+  const { x, y } = center(rect);
+  // The upper edge of a database takes space from its label.
+  const top = y - ((LABEL_SIZE + note.length * NOTE_SIZE) * LINE_HEIGHT) / 2 + (element.kind === "database" ? 14 : 0);
+  return (
+    lines([element.label], x, top + LABEL_SIZE, LABEL_SIZE, 700, COLORS.ink, "middle") +
+    lines(note, x, top + LABEL_SIZE * LINE_HEIGHT + NOTE_SIZE, NOTE_SIZE, 400, COLORS.line, "middle")
+  );
+}
+
+/** Tick at the corner of a box that has been explained. */
+function explainedMark(rect: Rect, opacity: number): string {
+  const [x, y] = [rect.x + rect.width - 8, rect.y + 8];
+  return (
+    `<g opacity="${num(opacity)}"><circle cx="${num(x)}" cy="${num(y)}" r="24" fill="${COLORS.explained}" stroke="#ffffff" stroke-width="4"/>` +
+    `<path d="M${num(x - 10)} ${num(y + 1)}L${num(x - 3)} ${num(y + 8)}L${num(x + 11)} ${num(y - 8)}" fill="none" ` +
+    `stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`
+  );
 }
 
 function opacityOf(id: string, state: FrameState): number {
@@ -49,14 +111,19 @@ function renderElement(element: SceneElement, layout: Layout, state: FrameState)
   if (opacity === 0) return "";
   const rect = layout.nodes[element.id]!;
   const highlight = state.highlighted.get(element.id) ?? 0;
-  const label = lines([element.label], center(rect).x, center(rect).y + 12, 34, 700, COLORS.ink, "middle");
+  const marked = state.marked.get(element.id) ?? 0;
+  const note = noteLines(element, rect.width);
+  const label =
+    note.length > 0
+      ? labelWithNote(element, rect, note)
+      : lines([element.label], center(rect).x, center(rect).y + 12, LABEL_SIZE, 700, COLORS.ink, "middle");
   return (
     `<g opacity="${num(opacity)}">` +
     shape(element, rect, COLORS.node, COLORS.line, 3) +
     (highlight > 0
       ? `<g opacity="${num(highlight)}">${shape(element, rect, COLORS.highlightFill, COLORS.highlight, 6)}</g>`
       : "") +
-    `${label}</g>`
+    `${label}${marked > 0 ? explainedMark(rect, marked) : ""}</g>`
   );
 }
 
@@ -85,6 +152,7 @@ function shape(element: SceneElement, rect: Rect, fill: string, stroke: string, 
     }
     case "external":
       return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="14" ${paint} stroke-dasharray="14 9"/>`;
+    case "area":
     case "component":
       return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="14" ${paint}/>`;
   }
@@ -280,7 +348,7 @@ function border(rect: Rect, target: Point, gap: number): Point {
 }
 
 /** Rounds to two decimals, to keep the SVG short and stable. */
-function num(value: number): string {
+export function num(value: number): string {
   return String(Math.round(value * 100) / 100);
 }
 

@@ -11,7 +11,7 @@ const MIN_QUOTE_WORDS = 5;
  * docstring or a Markdown file.
  * This proves that a person wrote it, not that the decision sums it up correctly.
  */
-export async function checkSources(scene: Scene, folder: string, required: boolean): Promise<string[]> {
+export async function checkSources(scene: Pick<Scene, "scenes">, folder: string, required: boolean): Promise<string[]> {
   const problems = scene.scenes.flatMap((step) =>
     step.actions.map(async (action): Promise<string[]> => {
       if (action.type !== "decision") return [];
