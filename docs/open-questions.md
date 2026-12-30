@@ -39,6 +39,7 @@ IDs O1 to O17 match the [concept](../Architecture-Tour-Design-Decisions.md), sec
 |---|---|---|
 | O15 | Voice narration, and which engine? | Deferred by [ADR 0006](decisions/0006-short-silent-feature-videos.md) |
 | O16 | Project licence? | Matters if Remotion or similar is used |
+| O21 | Can viewers click a box in the player to zoom into it? | M8 plans a video that runs by itself. Would fit US-4 |
 | O17 | Visualise the component overview as a whiteboard? | |
 
 ## Answered
@@ -50,3 +51,4 @@ IDs O1 to O17 match the [concept](../Architecture-Tour-Design-Decisions.md), sec
 | O11 | Renderer technology? | Own SVG renderer, [ADR 0009](decisions/0009-own-svg-renderer.md) |
 | O12 | Layout engine for the one-time feature layout? | dagre, [ADR 0011](decisions/0011-dagre-for-layout.md) |
 | O19 | Which example feature does the prototype explain? | An invented one: [payment retry](../examples/payment-retry/README.md) |
+| O20 | How long may a video about a whole codebase be? | At most 5 minutes, [ADR 0014](decisions/0014-overview-video-as-second-format.md) |

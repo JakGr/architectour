@@ -19,6 +19,7 @@ Statuses: `Proposed`, `Accepted`, `Rejected`, `Superseded by NNNN`. Accepted ADR
 | [0011](0011-dagre-for-layout.md) | Compute the layout with dagre | Accepted | O12 |
 | [0012](0012-draft-scenes-with-claude-code.md) | Draft scenes with the Claude Code CLI | Accepted | |
 | [0013](0013-python-with-tree-sitter-and-pyright.md) | Analyse Python with tree-sitter and Pyright (prototype) | Accepted | O4, O5 |
+| [0014](0014-overview-video-as-second-format.md) | A longer overview video as a second format | Accepted | O20 |
 
 Two settled points are product constraints rather than architecture decisions:
 

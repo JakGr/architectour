@@ -12,6 +12,7 @@
 1. **Show the videos to 3 to 5 developers who do not know the code.** Can they explain the feature afterwards? Is the reading time right? This answers the first question of the prototype, which no test can.
 1. **Try our own code and more repos.** Count how often the check rejects a draft and how often a person finds a wrong sentence.
 1. **Fix what these tests show.** Known candidates: the reading direction of the layout, calls of function values, and references that break when code is renamed (O18).
+1. **Build the overview of a whole codebase**, see M8. It reuses the feature videos, so what the tests above show helps here too.
 1. **Decide the direction.** Product, open source or research (O1), target group (O2), and only then the VS Code extension or further languages.
 
 ## Goal of the first prototype
@@ -86,7 +87,7 @@ scene (drafted by Claude or handwritten) +                                      
 
 ### M6: Scene drafts by an LLM
 
-**Status:** built, 2026-12-29. A draft became a video without manual steps; no draft has been approved by a person yet.
+**Status:** built, 2026-12-29. A draft became a video without manual steps; the first approval by a person followed on 2026-12-30.
 
 - The LLM drafts `scene.json` from `model.json` and existing ADRs or docs. The checker validates it, a person approves the rationale.
 
@@ -100,6 +101,47 @@ scene (drafted by Claude or handwritten) +                                      
 - Check, draft, approval and export work with both languages. Renderer, layout and player did not change.
 
 **Done when** the payment retry example in Python becomes a video, and renaming a class stops the export with a clear message.
+
+### M8: Overview of the whole codebase
+
+**Status:** not started, 2026-12-30. Goal, zoom, separate command, length and features across areas are decided in [ADR 0014](decisions/0014-overview-video-as-second-format.md); the rest is a recommendation.
+
+A new command explains a whole codebase in one video: first a high-level overview, then the most important features. The video zooms into a box of the overview to show a feature, and zooms out again before the next one.
+
+```
+npm run overview -- examples/my-project
+```
+
+**The videos about one sub-feature stay as they are.** `npm run draft`, their scene format and their limit of 30 to 60 seconds do not change.
+
+**What the viewer sees**
+
+1. **Overview:** 3 to 7 boxes, one per area of the codebase, with the relations between them. Each box says in a few words what the area does.
+2. **Zoom in:** the camera moves into a box until it fills the picture. The box opens and shows the classes and functions of one feature.
+3. **Feature:** flow and design decisions, with the effects that exist today.
+4. **Zoom out:** back to the overview, where the explained box stays marked. Then the next feature, 3 to 5 in total.
+
+**Steps**
+
+1. **Decide on the layout** in a new ADR. Proposal: one fixed layout per level instead of one per video, extending [ADR 0008](decisions/0008-one-layout-per-feature.md).
+2. **Format:** an overview file in its own folder `overviews/` lists the areas, their relations and the features. Each feature names its box and has the content of today's scenes.
+3. **Zoom with a handwritten overview** of the payment retry example. The camera is a function of time ([ADR 0007](decisions/0007-renderer-as-function-of-time.md)), so player and export need no separate solution. With reduced motion, a hard cut replaces the zoom.
+4. **Checker:** an area consists of files or folders that exist, and no file belongs to two areas. A relation between areas needs at least one matching relation in the code. Files without an area are listed, so that nothing is left out unnoticed.
+5. **Drafts by Claude in two stages:** first areas and features from the extracted structure and the Markdown files, then each feature from the source files it needs. This way a codebase may exceed today's limit of 400,000 characters. Each stage is checked and repaired as today.
+6. **Commands:** `check`, `approve` and `export` also accept overview files. For the approval, a person also confirms the areas and the choice of features.
+7. **Try it** on p-queue and on a larger codebase we did not write.
+
+**Difficult points**
+
+- **A feature often uses several areas.** The camera zooms into the area where the feature starts. Elements of other areas appear at the edge of the picture, marked with the name of their area.
+- **Which features are the most important?** The code cannot answer this. Claude proposes, a person decides.
+- **Small codebases** may not have several areas. The command then says so and points to `npm run draft`.
+
+**Done when** `npm run overview` turns a codebase we did not write into a video that zooms from the overview into at least three features and back, renaming a shown class stops the export with a clear message, and the existing feature videos have not changed.
+
+**Length:** at most 5 minutes. Suggestion: 20 to 30 seconds for the overview, 30 to 60 seconds per feature.
+
+**Open:** clickable boxes in the player (O21).
 
 ## Not in the prototype
 

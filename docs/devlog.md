@@ -2,6 +2,15 @@
 
 Newest entry first.
 
+## 2026-12-30: Plan for an overview of the whole codebase
+
+**Done**
+- Added milestone M8 to the implementation plan: `npm run overview` explains a whole codebase and zooms from the overview into features. The feature videos stay as they are.
+- Accepted ADR 0014: a second video format of at most 5 minutes.
+
+**Next**
+- M8 comes after the test with a Python project we did not write and after showing the videos to developers.
+
 ## 2026-12-30: Python
 
 **Done**
