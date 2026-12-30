@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
+import { extract } from "../extractor/extract.ts";
 import type { SystemModel } from "../extractor/model.ts";
-import { extractTypeScript } from "../extractor/typescript.ts";
 import type { Scene } from "../renderer/types.ts";
 import { validate } from "../renderer/validate.ts";
 import { check } from "./check.ts";
@@ -38,18 +38,19 @@ function exampleFolder(sceneFile: string): string {
 }
 
 /** All problems of a valid scene. Drafts must also name a source for every decision. */
-export function problemsOf(scene: Scene, model: SystemModel, folder: string, draft: boolean): string[] {
-  return [...check(scene, model), ...checkSources(scene, folder, draft)];
+export async function problemsOf(scene: Scene, model: SystemModel, folder: string, draft: boolean): Promise<string[]> {
+  return [...check(scene, model), ...(await checkSources(scene, folder, draft))];
 }
 
 /** Loads a scene and checks it against the current code. Throws one error listing all problems. */
-export function loadChecked(sceneFile: string): Scene {
+export async function loadChecked(sceneFile: string): Promise<Scene> {
   const scene = validate(JSON.parse(readFileSync(sceneFile, "utf8")));
   if (scene.code === undefined) throw new Error(`${sceneFile} has no "code", so it cannot be checked`);
 
   // Extracted anew every time, so that an outdated model can never confirm a scene.
   const folder = exampleFolder(sceneFile);
-  const problems = problemsOf(scene, extractTypeScript(join(folder, scene.code)), folder, isDraft(sceneFile));
+  const model = await extract(join(folder, scene.code));
+  const problems = await problemsOf(scene, model, folder, isDraft(sceneFile));
   if (problems.length > 0) throw new Error(`${sceneFile} does not pass the check:\n- ${problems.join("\n- ")}`);
   return scene;
 }

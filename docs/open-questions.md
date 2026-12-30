@@ -45,7 +45,7 @@ IDs O1 to O17 match the [concept](../Architecture-Tour-Design-Decisions.md), sec
 
 | ID | Question | Answer |
 |---|---|---|
-| O4 | Starting language? | TypeScript for the prototype, [ADR 0010](decisions/0010-typescript-compiler-api-first.md) |
+| O4 | Starting language? | TypeScript for the prototype, [ADR 0010](decisions/0010-typescript-compiler-api-first.md). Python is the second one; how it is analysed is decided in [ADR 0013](decisions/0013-python-with-tree-sitter-and-pyright.md) |
 | O5 | Must extraction run without VS Code? | Yes for the prototype, [ADR 0010](decisions/0010-typescript-compiler-api-first.md) |
 | O11 | Renderer technology? | Own SVG renderer, [ADR 0009](decisions/0009-own-svg-renderer.md) |
 | O12 | Layout engine for the one-time feature layout? | dagre, [ADR 0011](decisions/0011-dagre-for-layout.md) |

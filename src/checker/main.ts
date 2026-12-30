@@ -6,7 +6,7 @@ try {
   for (const file of findScenes(process.argv[2] ?? "examples/payment-retry")) {
     // One broken scene must not hide the state of the others.
     try {
-      const { title, elements, relations } = loadChecked(file);
+      const { title, elements, relations } = await loadChecked(file);
       console.log(`"${title}": ${elements.length} elements and ${relations.length} relations match the code`);
     } catch (error) {
       console.error((error as Error).message);

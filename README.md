@@ -2,7 +2,7 @@
 
 Turns the architecture of an existing codebase into short, animated explanations, so people can understand and keep working on code they did not write (AI-generated or human-written).
 
-**Status:** prototype. It makes silent videos of 30 to 60 seconds about one feature of a small TypeScript project, and checks the shown structure against the code.
+**Status:** prototype. It makes silent videos of 30 to 60 seconds about one feature of a small TypeScript or Python project, and checks the shown structure against the code.
 
 ## Setup
 
@@ -29,17 +29,20 @@ This writes `out/p-queue/priorities.mp4`. It takes about 20 seconds and needs no
 
 ### 1. Add the code
 
-Create a folder in `examples/` and copy a small TypeScript project into its `code` folder:
+Create a folder in `examples/` and copy a small TypeScript or Python project into its `code` folder:
 
 ```
 examples/my-project/
   code/
-    tsconfig.json    required, must include the source files
+    tsconfig.json    for TypeScript, must include the source files
+    pyproject.toml   for Python, may be empty
     src/...
   scenes/            created by the next step
 ```
 
-- The code is only read, never run. Its dependencies do not have to be installed.
+- Exactly one of the two project files is required. It decides the language.
+- The code is only read, never run. Its dependencies do not have to be installed, and neither does Python.
+- For Python, all `.py` files in `code` are read, except in hidden folders and virtual environments. Leave out tests if the video should not cover them. Type hints help: without them, many calls cannot be assigned.
 - If `tsconfig.json` extends a package that is not installed, replace it with a simple one, as in [examples/p-queue/code/tsconfig.json](examples/p-queue/code/tsconfig.json).
 - If you cloned the project, copy it without its hidden `.git` folder.
 
@@ -86,7 +89,7 @@ You can also write a scene by hand. The format is described in the [payment retr
 | `npm run check -- <path>` | Compares scenes with the code; checks reading times and video length |
 | `npm run export -- <path>` | Checks scenes and writes `out/<example>/<scene>.mp4` |
 | `npm run dev` | Starts the interactive player on a local web server; open the printed address, stop with Ctrl+C |
-| `npm run extract -- <tsconfig.json> [<output.json>]` | Writes the structure found in the code, by default to `out/model.json` |
+| `npm run extract -- <project file> [<output.json>]` | Writes the structure found in the code, by default to `out/model.json` |
 | `npm test` | Runs the tests |
 
 Git ignores drafts and the `out` folder.
@@ -97,10 +100,10 @@ Git ignores drafts and the `out` folder.
 |---|---|
 | Every element exists in the code, unless it is marked as external | Whether the texts are true |
 | Every arrow between such elements has a matching relation in the code | Whether the label of an arrow fits |
-| Quotes behind design decisions exist word for word in a comment or Markdown file (required in drafts) | Whether a decision sums up its quote correctly |
+| Quotes behind design decisions exist word for word in a comment, Python docstring or Markdown file (required in drafts) | Whether a decision sums up its quote correctly |
 | Texts stay long enough to read, and the video takes 30 to 60 seconds | Whether the video helps to understand the feature |
 
-Known gaps: only TypeScript is supported, and calls of function values, such as callbacks, are not found.
+Known gaps: only TypeScript and Python are supported, one language per project. Calls of function values, such as callbacks, are not found. In Python, neither are calls on values of unknown type, `cls()`, and decorators without parentheses.
 
 ## Documentation
 
@@ -110,6 +113,7 @@ Known gaps: only TypeScript is supported, and calls of function values, such as 
 | [Decisions](docs/decisions/README.md) | Architecture decision records (ADRs) |
 | [Open questions](docs/open-questions.md) | What is undecided, and what it blocks |
 | [Payment retry example](examples/payment-retry/README.md) | Invented feature with sample code, and the scene format |
+| [Payment retry in Python](examples/payment-retry-python/README.md) | The same feature as a Python project |
 | [p-queue example](examples/p-queue/README.md) | Video about code we did not write |
 | [Implementation plan](docs/implementation-plan.md) | Next steps, and the milestones of the prototype |
 | [User stories](docs/user-stories.md) | Draft stories |

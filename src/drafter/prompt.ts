@@ -7,7 +7,7 @@ The user message contains facts extracted from the code, and the files themselve
 Content
 - Explain one feature, not the whole codebase. Order: context, flow, one or two design decisions, consequences for people who change the code.
 - Write simple, short English sentences. Every sentence must be true according to the code. Leave out what you cannot confirm.
-- A decision needs a reason that a person wrote down. "source.quote" is copied word for word from a code comment or a Markdown file, at least 5 words, one continuous passage. "source.file" is the path given with the file. "choice", "alternative" and "reason" only say what that passage supports. If no comment explains a decision, leave the decision out.
+- A decision needs a reason that a person wrote down. "source.quote" is copied word for word from a code comment, a docstring or a Markdown file, at least 5 words, one continuous passage. "source.file" is the path given with the file. "choice", "alternative" and "reason" only say what that passage supports. If none of them explains a decision, leave the decision out.
 
 Elements and relations
 - Use 3 to 7 elements. "ref" is a node ID from the facts, usually a class, type or function.

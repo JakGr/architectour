@@ -10,7 +10,7 @@ import type { Scene } from "../src/renderer/types.ts";
 import { validate } from "../src/renderer/validate.ts";
 
 const EXAMPLE = "examples/payment-retry";
-const model = extractTypeScript(`${EXAMPLE}/code/tsconfig.json`);
+const model = await extractTypeScript(`${EXAMPLE}/code/tsconfig.json`);
 
 /** Problems of the payment retry scene after a change. */
 function problemsAfter(change: (scene: Scene) => void): string[] {
@@ -21,8 +21,8 @@ function problemsAfter(change: (scene: Scene) => void): string[] {
 const element = (scene: Scene, id: string) => scene.elements.find((e) => e.id === id)!;
 const relation = (scene: Scene, id: string) => scene.relations.find((r) => r.id === id)!;
 
-it.each(["payment-retry", "p-queue"])("accepts all scenes of %s", (name) => {
-  for (const file of findScenes(join("examples", name))) expect(() => loadChecked(file)).not.toThrow();
+it.each(["payment-retry", "p-queue"])("accepts all scenes of %s", async (name) => {
+  for (const file of findScenes(join("examples", name))) await expect(loadChecked(file)).resolves.toBeDefined();
 });
 
 it("finds all scenes of a folder without the drafts, or a single file", () => {
@@ -40,7 +40,7 @@ it("finds all scenes of a folder without the drafts, or a single file", () => {
   }
 });
 
-it("fails with a clear message after a class was renamed in the code", () => {
+it("fails with a clear message after a class was renamed in the code", async () => {
   const folder = mkdtempSync(join(tmpdir(), "checker-test-"));
   try {
     for (const name of ["scenes", "code/src"]) {
@@ -49,13 +49,13 @@ it("fails with a clear message after a class was renamed in the code", () => {
     const options = { module: "ESNext", moduleResolution: "bundler", allowImportingTsExtensions: true, noEmit: true };
     writeFileSync(join(folder, "code/tsconfig.json"), JSON.stringify({ compilerOptions: options, include: ["src"] }));
     const scene = join(folder, "scenes/payment-retry.json");
-    expect(() => loadChecked(scene)).not.toThrow();
+    await expect(loadChecked(scene)).resolves.toBeDefined();
 
     for (const name of readdirSync(join(folder, "code/src"))) {
       const file = join(folder, "code/src", name);
       writeFileSync(file, readFileSync(file, "utf8").replaceAll("RetryWorker", "RetryRunner"));
     }
-    expect(() => loadChecked(scene)).toThrow(
+    await expect(loadChecked(scene)).rejects.toThrow(
       'Element "worker": "src/retry-worker.ts#RetryWorker" is not in the code; ' +
         "the file contains src/retry-worker.ts#RetryRunner",
     );

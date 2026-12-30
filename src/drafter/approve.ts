@@ -13,7 +13,7 @@ try {
   if (existsSync(target)) throw new Error(`There already is a scene with this name: ${target}`);
   if (!process.stdin.isTTY) throw new Error("A person has to approve the draft, in a terminal");
 
-  const scene = loadChecked(draft);
+  const scene = await loadChecked(draft);
   console.log(`\n${scene.title}\n`);
   for (const action of scene.scenes.flatMap((step) => step.actions)) {
     if (action.type === "text") console.log(`- ${action.text}\n`);

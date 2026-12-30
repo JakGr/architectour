@@ -1,0 +1,280 @@
+{
+  "formatVersion": "0.1",
+  "code": "code/tsconfig.json",
+  "title": "When an upload fails: no automatic retry",
+  "elements": [
+    {
+      "id": "caller",
+      "label": "Calling program",
+      "kind": "external"
+    },
+    {
+      "id": "pqueue",
+      "label": "PQueue",
+      "kind": "component",
+      "ref": "source/index.ts#PQueue"
+    },
+    {
+      "id": "waiting",
+      "label": "Queue",
+      "kind": "queue",
+      "ref": "source/queue.ts#Queue"
+    },
+    {
+      "id": "task",
+      "label": "Task, e.g. an upload",
+      "kind": "external"
+    },
+    {
+      "id": "timeoutError",
+      "label": "TimeoutError",
+      "kind": "component",
+      "ref": "source/index.ts#TimeoutError"
+    }
+  ],
+  "relations": [
+    {
+      "id": "r-add",
+      "from": "caller",
+      "to": "pqueue",
+      "label": "add()"
+    },
+    {
+      "id": "r-enqueue",
+      "from": "pqueue",
+      "to": "waiting",
+      "label": "enqueue()",
+      "ref": {
+        "from": "source/index.ts#PQueue.#add",
+        "to": "source/queue.ts#Queue.enqueue",
+        "kind": "calls"
+      }
+    },
+    {
+      "id": "r-dequeue",
+      "from": "waiting",
+      "to": "pqueue",
+      "label": "dequeue()",
+      "reversed": true,
+      "ref": {
+        "from": "source/index.ts#PQueue.#startNextTask",
+        "to": "source/queue.ts#Queue.dequeue",
+        "kind": "calls"
+      }
+    },
+    {
+      "id": "r-run",
+      "from": "pqueue",
+      "to": "task",
+      "label": "runs"
+    },
+    {
+      "id": "r-reject",
+      "from": "pqueue",
+      "to": "caller",
+      "label": "rejects promise"
+    },
+    {
+      "id": "r-timeout",
+      "from": "pqueue",
+      "to": "timeoutError",
+      "label": "creates on timeout",
+      "ref": {
+        "from": "source/index.ts#PQueue.#add",
+        "to": "source/index.ts#TimeoutError",
+        "kind": "creates"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "context",
+      "duration": 12,
+      "actions": [
+        {
+          "at": 0,
+          "type": "show",
+          "targets": [
+            "caller",
+            "pqueue",
+            "waiting",
+            "task",
+            "timeoutError"
+          ]
+        },
+        {
+          "at": 0.5,
+          "type": "text",
+          "text": "This queue runs tasks. An upload would be one such task.",
+          "anchor": "task"
+        },
+        {
+          "at": 6,
+          "type": "highlight",
+          "targets": [
+            "pqueue"
+          ]
+        },
+        {
+          "at": 6,
+          "type": "text",
+          "text": "The queue has no retry. A failed task is not repeated.",
+          "anchor": "pqueue"
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "duration": 17.5,
+      "actions": [
+        {
+          "at": 0,
+          "type": "dim",
+          "targets": [
+            "timeoutError"
+          ]
+        },
+        {
+          "at": 0,
+          "type": "text",
+          "text": "The caller adds a task. The queue stores it, then takes it out.",
+          "anchor": "waiting"
+        },
+        {
+          "at": 0.5,
+          "type": "flow",
+          "targets": [
+            "r-add",
+            "r-enqueue",
+            "r-dequeue"
+          ]
+        },
+        {
+          "at": 6,
+          "type": "text",
+          "text": "If the task fails, the add() promise rejects with the error.",
+          "anchor": "caller"
+        },
+        {
+          "at": 6.2,
+          "type": "fail",
+          "targets": [
+            "r-run"
+          ]
+        },
+        {
+          "at": 7.6,
+          "type": "flow",
+          "targets": [
+            "r-reject"
+          ]
+        },
+        {
+          "at": 11.5,
+          "type": "highlight",
+          "targets": [
+            "pqueue"
+          ]
+        },
+        {
+          "at": 11.5,
+          "type": "text",
+          "text": "The queue emits an error event, then tries to start waiting tasks.",
+          "anchor": "pqueue"
+        }
+      ]
+    },
+    {
+      "id": "decision-timeout",
+      "duration": 12.5,
+      "actions": [
+        {
+          "at": 0,
+          "type": "dim",
+          "targets": [
+            "waiting"
+          ]
+        },
+        {
+          "at": 0,
+          "type": "highlight",
+          "targets": [
+            "timeoutError"
+          ]
+        },
+        {
+          "at": 0,
+          "type": "text",
+          "text": "With a timeout set, a slow task fails with a TimeoutError.",
+          "anchor": "timeoutError"
+        },
+        {
+          "at": 0.8,
+          "type": "flow",
+          "targets": [
+            "r-timeout"
+          ]
+        },
+        {
+          "at": 5.5,
+          "type": "decision",
+          "choice": "Own timer for the timeout",
+          "alternative": "AbortSignal.timeout()",
+          "reason": "Its timer does not keep the process alive",
+          "source": {
+            "file": "code/source/index.ts",
+            "quote": "Not `AbortSignal.timeout()`, because its timer does not keep the process alive"
+          },
+          "anchor": "pqueue"
+        }
+      ]
+    },
+    {
+      "id": "consequences",
+      "duration": 12,
+      "actions": [
+        {
+          "at": 0,
+          "type": "dim",
+          "targets": [
+            "timeoutError"
+          ]
+        },
+        {
+          "at": 0,
+          "type": "highlight",
+          "targets": [
+            "caller"
+          ]
+        },
+        {
+          "at": 0,
+          "type": "text",
+          "text": "To repeat an upload, catch the error and call add() again.",
+          "anchor": "caller"
+        },
+        {
+          "at": 0.8,
+          "type": "flow",
+          "targets": [
+            "r-reject",
+            "r-add"
+          ]
+        },
+        {
+          "at": 6,
+          "type": "highlight",
+          "targets": [
+            "task"
+          ]
+        },
+        {
+          "at": 6,
+          "type": "text",
+          "text": "Or write the retry inside the task. The queue sees one task.",
+          "anchor": "task"
+        }
+      ]
+    }
+  ]
+}

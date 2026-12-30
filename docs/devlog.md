@@ -2,6 +2,28 @@
 
 Newest entry first.
 
+## 2026-12-30: Python
+
+**Done**
+- The user ran `npm run approve`, the first real approval: the p-queue scene about failed uploads is now final.
+- Added a Python extractor (tree-sitter for the syntax, Pyright for the names). `pyproject.toml` or `tsconfig.json` decides the language. ADR 0013 is accepted.
+- Quotes behind decisions can also come from Python comments and docstrings.
+- Wrote the payment retry example in Python and exported its video. After renaming a class, the export stops with a clear message.
+- New dev dependencies: `pyright`, `web-tree-sitter`, `tree-sitter-python`.
+
+**Learned**
+- Pyright resolves attributes, inheritance and re-exported names without an installed Python. The small test project takes less than a second.
+- By default Pyright runs the `python` it finds. We give it a path that does not exist. Checked by logging all program starts, also with a project that contains its own `python.exe` and Pyright settings: nothing from the project was started.
+- Hidden folders are now skipped when Markdown files are collected for a draft, in both languages.
+
+**Not verified yet**
+- The Python example has never been run, because Python is not installed here. Pyright finds no type errors in it.
+- No real draft by Claude for Python code yet; the test uses a prepared answer.
+- Speed and results with larger projects, or with code without type hints.
+
+**Next**
+- Test a Python project we did not write.
+
 ## 2026-12-29: Security considerations
 
 **Done**

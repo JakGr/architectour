@@ -37,7 +37,7 @@ import type { EdgeKind, Extractor, ModelEdge, ModelNode, NodeKind } from "./mode
  * Calls are attributed to the closest named declaration around them; code outside of any belongs to
  * the file. Calls of function values, such as callbacks, have no fixed target and are left out.
  */
-export const extractTypeScript: Extractor = (projectFile) => {
+export const extractTypeScript: Extractor = async (projectFile) => {
   const configFile = resolve(projectFile).replaceAll("\\", "/");
   if (!existsSync(configFile)) throw new Error(`Project file not found: ${configFile}`);
   const root = dirname(configFile);

@@ -31,4 +31,4 @@ export interface SystemModel {
 }
 
 /** Every extractor implements this, so the technology behind it can be replaced. */
-export type Extractor = (projectFile: string) => SystemModel;
+export type Extractor = (projectFile: string) => Promise<SystemModel>;

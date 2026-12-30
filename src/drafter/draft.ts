@@ -1,16 +1,17 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import { DRAFT_ENDING, problemsOf, SCENES } from "../checker/load.ts";
+import { extract, findProjectFile } from "../extractor/extract.ts";
+import { listFiles } from "../extractor/files.ts";
 import type { SystemModel } from "../extractor/model.ts";
-import { extractTypeScript } from "../extractor/typescript.ts";
 import { computeLayout } from "../layout/layout.ts";
 import type { Scene } from "../renderer/types.ts";
 import { validate } from "../renderer/validate.ts";
 import type { Ask } from "./claude.ts";
 import { draftPrompt, repairPrompt, SYSTEM_PROMPT, type SourceText } from "./prompt.ts";
 
-/** Project file of the explained code, relative to the example folder. */
-const CODE = "code/tsconfig.json";
+/** Folder of the explained code and its project file, inside the example folder. */
+const CODE = "code";
 const MAX_ATTEMPTS = 3;
 /** About 100,000 tokens. Larger projects need a selection of files first. */
 const MAX_CHARACTERS = 400_000;
@@ -22,7 +23,8 @@ export async function draftScene(
   ask: Ask,
   report: (message: string) => void = () => {},
 ): Promise<Scene> {
-  const model = extractTypeScript(join(folder, CODE));
+  const code = `${CODE}/${findProjectFile(join(folder, CODE))}`;
+  const model = await extract(join(folder, code));
   const files = readSources(folder, model);
   const characters = files.reduce((sum, { content }) => sum + content.length, 0);
   if (characters > MAX_CHARACTERS) {
@@ -35,8 +37,8 @@ export async function draftScene(
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     report(`Attempt ${attempt} of ${MAX_ATTEMPTS}: waiting for Claude`);
     const answer = await ask(SYSTEM_PROMPT, prompt);
-    const draft = { formatVersion: "0.1", code: CODE, ...(answer as object) };
-    problems = problemsOfDraft(draft, model, folder);
+    const draft = { formatVersion: "0.1", code, ...(answer as object) };
+    problems = await problemsOfDraft(draft, model, folder);
     if (problems.length === 0) return draft as Scene;
     report(`The check found problems:\n- ${problems.join("\n- ")}`);
     prompt = repairPrompt(original, answer, problems);
@@ -57,10 +59,10 @@ export function saveDraft(scene: Scene, folder: string): string {
   return file;
 }
 
-function problemsOfDraft(draft: unknown, model: SystemModel, folder: string): string[] {
+async function problemsOfDraft(draft: unknown, model: SystemModel, folder: string): Promise<string[]> {
   try {
     const scene = validate(draft);
-    const problems = problemsOf(scene, model, folder, true);
+    const problems = await problemsOf(scene, model, folder, true);
     // Throws if the scene does not fit on the canvas.
     if (problems.length === 0) computeLayout(scene);
     return problems;
@@ -71,12 +73,9 @@ function problemsOfDraft(draft: unknown, model: SystemModel, folder: string): st
 
 /** The analysed files and the Markdown files next to them. */
 function readSources(folder: string, model: SystemModel): SourceText[] {
-  const root = dirname(join(folder, CODE));
+  const root = join(folder, CODE);
   const code = model.nodes.filter((node) => node.kind === "file").map((node) => join(root, node.file));
-  const docs = readdirSync(root, { recursive: true, encoding: "utf8" })
-    .filter((name) => name.endsWith(".md") && !name.split(/[\\/]/).includes("node_modules"))
-    .sort()
-    .map((name) => join(root, name));
+  const docs = listFiles(root, ".md").map((name) => join(root, name));
   return [...code, ...docs].map((path) => ({
     file: relative(folder, path).replaceAll("\\", "/"),
     content: readFileSync(path, "utf8"),

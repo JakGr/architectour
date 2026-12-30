@@ -75,22 +75,22 @@ describe("checkSources", () => {
   };
   const file = "code/source/index.ts";
 
-  it("accepts quotes from comments, also across lines", () => {
-    expect(checkSources(readScene(), FOLDER, true)).toEqual([]);
+  it("accepts quotes from comments, also across lines", async () => {
+    expect(await checkSources(readScene(), FOLDER, true)).toEqual([]);
     const lines = "We can clear the interval (\"pause\") Because we can redo it later";
-    expect(problemsWith({ file, quote: lines })).toEqual([]);
+    expect(await problemsWith({ file, quote: lines })).toEqual([]);
   });
 
-  it("rejects invented quotes, code, short quotes and files outside the folder", () => {
-    expect(problemsWith({ file, quote: "This makes the whole queue much faster." })[0]).toMatch(/not in a comment/);
-    expect(problemsWith({ file, quote: "const now = Date.now(); const canInitializeInterval = 1" })[0]).toMatch(/not in a comment/);
-    expect(problemsWith({ file, quote: "Emitting first" })[0]).toMatch(/at least 5 words/);
-    expect(problemsWith({ file: "../../README.md", quote: "a b c d e" })[0]).toMatch(/no file/);
+  it("rejects invented quotes, code, short quotes and files outside the folder", async () => {
+    expect((await problemsWith({ file, quote: "This makes the whole queue much faster." }))[0]).toMatch(/not in a comment/);
+    expect((await problemsWith({ file, quote: "const now = Date.now(); const canInitializeInterval = 1" }))[0]).toMatch(/not in a comment/);
+    expect((await problemsWith({ file, quote: "Emitting first" }))[0]).toMatch(/at least 5 words/);
+    expect((await problemsWith({ file: "../../README.md", quote: "a b c d e" }))[0]).toMatch(/no file/);
   });
 
-  it("requires a source only for drafts", () => {
-    expect(problemsWith(undefined)).toHaveLength(1);
-    expect(problemsWith(undefined, false)).toEqual([]);
+  it("requires a source only for drafts", async () => {
+    expect(await problemsWith(undefined)).toHaveLength(1);
+    expect(await problemsWith(undefined, false)).toEqual([]);
   });
 });
 

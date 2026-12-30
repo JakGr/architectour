@@ -1,0 +1,108 @@
+{
+  "formatVersion": "0.1",
+  "title": "Payment retry in Python",
+  "code": "code/pyproject.toml",
+  "elements": [
+    { "id": "checkout", "label": "Checkout", "kind": "component", "ref": "shop/checkout.py#Checkout" },
+    { "id": "payment", "label": "PaymentService", "kind": "component", "ref": "shop/payment_service.py#PaymentService" },
+    { "id": "orders", "label": "Order DB", "kind": "database", "ref": "shop/order_db.py#OrderDb" },
+    { "id": "queue", "label": "Retry queue", "kind": "queue", "ref": "shop/retry_queue.py#RetryQueue" },
+    { "id": "worker", "label": "RetryWorker", "kind": "component", "ref": "shop/retry_worker.py#RetryWorker" },
+    { "id": "provider", "label": "Payment provider", "kind": "external", "ref": "shop/payment_provider.py#PaymentProvider" }
+  ],
+  "relations": [
+    {
+      "id": "checkout-payment", "from": "checkout", "to": "payment", "label": "pay",
+      "ref": { "from": "shop/checkout.py#Checkout.place_order", "to": "shop/payment_service.py#PaymentService.pay" }
+    },
+    {
+      "id": "payment-orders", "from": "payment", "to": "orders", "label": "store key",
+      "ref": { "from": "shop/payment_service.py#PaymentService.pay", "to": "shop/order_db.py#OrderDb.idempotency_key_for" }
+    },
+    {
+      "id": "payment-provider", "from": "payment", "to": "provider", "label": "charge",
+      "ref": { "from": "shop/payment_service.py#PaymentService.pay", "to": "shop/payment_provider.py#PaymentProvider.charge" }
+    },
+    {
+      "id": "payment-queue", "from": "payment", "to": "queue", "label": "enqueue",
+      "ref": { "from": "shop/payment_service.py#PaymentService.pay", "to": "shop/retry_queue.py#RetryQueue.enqueue" }
+    },
+    {
+      "id": "queue-worker", "from": "queue", "to": "worker", "label": "deliver", "reversed": true,
+      "ref": { "from": "shop/retry_worker.py#RetryWorker.process_next", "to": "shop/retry_queue.py#RetryQueue.peek" }
+    },
+    {
+      "id": "worker-payment", "from": "worker", "to": "payment", "label": "retry",
+      "ref": { "from": "shop/retry_worker.py#RetryWorker.process_next", "to": "shop/payment_service.py#PaymentService.pay" }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "context",
+      "duration": 6,
+      "actions": [
+        { "at": 0, "type": "show", "targets": ["checkout", "payment", "orders", "queue", "worker", "provider"] },
+        { "at": 0.5, "type": "text", "text": "Retry a payment when the provider times out, without charging twice." }
+      ]
+    },
+    {
+      "id": "flow",
+      "duration": 12,
+      "actions": [
+        { "at": 0, "type": "text", "anchor": "checkout", "text": "Checkout hands the payment to PaymentService." },
+        { "at": 0, "type": "flow", "targets": ["checkout-payment", "payment-orders"] },
+        { "at": 3.5, "type": "text", "anchor": "provider", "text": "The provider times out. The attempt goes into a queue." },
+        { "at": 3.5, "type": "fail", "targets": ["payment-provider"] },
+        { "at": 5.5, "type": "flow", "targets": ["payment-queue"] },
+        { "at": 8.5, "type": "text", "anchor": "worker", "text": "A worker tries again later." },
+        { "at": 8.5, "type": "flow", "targets": ["queue-worker", "worker-payment", "payment-provider"] }
+      ]
+    },
+    {
+      "id": "decision-idempotency",
+      "duration": 10,
+      "actions": [
+        { "at": 0, "type": "dim", "targets": ["checkout", "queue", "worker"] },
+        { "at": 0, "type": "highlight", "targets": ["payment", "orders", "provider"] },
+        {
+          "at": 0.5, "type": "decision", "anchor": "orders",
+          "choice": "One idempotency key per order",
+          "alternative": "Check for an existing charge first",
+          "reason": "After a timeout, the check can miss a charge still in progress.",
+          "source": {
+            "file": "code/shop/order_db.py",
+            "quote": "after a timeout, the check can miss a charge that is still in progress."
+          }
+        }
+      ]
+    },
+    {
+      "id": "decision-queue",
+      "duration": 9,
+      "actions": [
+        { "at": 0, "type": "dim", "targets": ["orders", "provider"] },
+        { "at": 0, "type": "highlight", "targets": ["queue", "worker"] },
+        {
+          "at": 0.5, "type": "decision", "anchor": "queue",
+          "choice": "Retry from a queue",
+          "alternative": "Retry inside the request",
+          "reason": "The customer does not wait, and retries survive a restart.",
+          "source": {
+            "file": "code/shop/retry_queue.py",
+            "quote": "the customer does not have to wait, and the stored jobs survive a restart."
+          }
+        }
+      ]
+    },
+    {
+      "id": "consequences",
+      "duration": 8,
+      "actions": [
+        { "at": 0, "type": "highlight", "targets": ["worker", "orders"] },
+        { "at": 0, "type": "text", "anchor": "worker", "text": "Reuse the stored key on every retry." },
+        { "at": 4, "type": "highlight", "targets": ["provider"] },
+        { "at": 4, "type": "text", "anchor": "provider", "text": "A new provider must support idempotency keys." }
+      ]
+    }
+  ]
+}

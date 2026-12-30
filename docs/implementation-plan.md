@@ -1,16 +1,18 @@
 # Implementation Plan
 
-**Status:** M1 to M6 are built, 2026-12-29. Confirmed technical choices are recorded in the [ADRs](decisions/README.md); the others below are recommendations that the prototype follows.
+**Status:** M1 to M6 are built, 2026-12-29. Python was added on 2026-12-30. Confirmed technical choices are recorded in the [ADRs](decisions/README.md); the others below are recommendations that the prototype follows.
 
 ## Next steps
 
-**Status:** proposed, 2026-12-29. M1 to M6 are built. The order is a recommendation.
+**Status:** updated 2026-12-30. The order is a recommendation, except that the user decided to add Python before showing the videos to developers.
 
-1. **Finish the open check.** Approve or reject the rate limit draft with `npm run approve`. This also tests the approval itself for the first time.
-2. **Show the videos to 3 to 5 developers who do not know the code.** Can they explain the feature afterwards? Is the reading time right? This answers the first question of the prototype, which no test can.
-3. **Try our own code and more repos.** Count how often the check rejects a draft and how often a person finds a wrong sentence. Only one real draft exists so far.
-4. **Fix what steps 2 and 3 show.** Known candidates: the reading direction of the layout, calls of function values, and references that break when code is renamed (O18).
-5. **Decide the direction.** Product, open source or research (O1), target group (O2), and only then the VS Code extension or further languages.
+1. **Done: finish the open check.** The user ran `npm run approve` and approved a p-queue draft, the scene about failed uploads.
+1. **Done: analyse Python**, see M7.
+1. **Test a Python project we did not write.** Our own example may fit the extractor too well.
+1. **Show the videos to 3 to 5 developers who do not know the code.** Can they explain the feature afterwards? Is the reading time right? This answers the first question of the prototype, which no test can.
+1. **Try our own code and more repos.** Count how often the check rejects a draft and how often a person finds a wrong sentence.
+1. **Fix what these tests show.** Known candidates: the reading direction of the layout, calls of function values, and references that break when code is renamed (O18).
+1. **Decide the direction.** Product, open source or research (O1), target group (O2), and only then the VS Code extension or further languages.
 
 ## Goal of the first prototype
 
@@ -90,9 +92,18 @@ scene (drafted by Claude or handwritten) +                                      
 
 **Done when** an approved draft becomes a video without writing the scene by hand.
 
+### M7: Python
+
+**Status:** done, 2026-12-30, with our own example only.
+
+- A second extractor reads Python with tree-sitter and Pyright ([ADR 0013](decisions/0013-python-with-tree-sitter-and-pyright.md)).
+- Check, draft, approval and export work with both languages. Renderer, layout and player did not change.
+
+**Done when** the payment retry example in Python becomes a video, and renaming a class stops the export with a clear message.
+
 ## Not in the prototype
 
-VS Code extension, MCP, CI, voice, quizzes, change/diff views, further languages.
+VS Code extension, MCP, CI, voice, quizzes, change/diff views, languages other than TypeScript and Python.
 
 ## Technical choices
 
@@ -100,6 +111,7 @@ VS Code extension, MCP, CI, voice, quizzes, change/diff views, further languages
 |---|---|---|
 | Language of the tool | TypeScript on Node.js | One language for player, export and the later VS Code extension |
 | First analysed language (O4) | TypeScript | The compiler API gives resolved types without a separate language server |
+| Second analysed language | Python, with tree-sitter and Pyright | Resolves names without an installed Python |
 | Extraction (O5) | Compiler API instead of VS Code LSP commands | The prototype runs without VS Code. Differs from the concept's recommendation, for the prototype only |
 | Frames to PNG | Edge, controlled by `playwright-core` | Same rendering as the player, no extra browser download |
 | MP4 (O13) | Local ffmpeg | Simple and robust; WebCodecs stays an option for end users |

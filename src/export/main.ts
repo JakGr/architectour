@@ -5,7 +5,8 @@ import { exportVideo } from "./video.ts";
 
 try {
   const files = findScenes(process.argv[2] ?? "examples/payment-retry");
-  const scenes = files.map((file) => ({ file, scene: loadChecked(file) }));
+  const scenes = [];
+  for (const file of files) scenes.push({ file, scene: await loadChecked(file) });
   for (const { file, scene } of scenes) await exportVideo(scene, videoPath(file), isDraft(file));
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);

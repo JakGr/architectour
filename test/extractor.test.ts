@@ -12,8 +12,8 @@ function edgesOf(model: SystemModel, kind: EdgeKind): string[] {
   return model.edges.filter((e) => e.kind === kind).map((e) => `${e.from} -> ${e.to}`);
 }
 
-describe("payment retry sample", () => {
-  const model = extractTypeScript(`${SAMPLE}/tsconfig.json`);
+describe("payment retry sample", async () => {
+  const model = await extractTypeScript(`${SAMPLE}/tsconfig.json`);
 
   it("contains every component of the scene at the right place", () => {
     const components: Record<string, string> = {
@@ -51,13 +51,13 @@ describe("payment retry sample", () => {
     for (const node of model.nodes) if (node.parent) expect(ids.has(node.parent)).toBe(true);
   });
 
-  it("returns the same model every time", () => {
-    expect(extractTypeScript(`${SAMPLE}/tsconfig.json`)).toEqual(model);
+  it("returns the same model every time", async () => {
+    expect(await extractTypeScript(`${SAMPLE}/tsconfig.json`)).toEqual(model);
   });
 });
 
-describe("TypeScript syntax", () => {
-  const model = extractTypeScript(`${FIXTURE}/tsconfig.json`);
+describe("TypeScript syntax", async () => {
+  const model = await extractTypeScript(`${FIXTURE}/tsconfig.json`);
 
   it("merges overloads and accessors, and skips local functions", () => {
     expect(model.nodes.map((n) => `${n.kind} ${n.id}:${n.line}`)).toEqual([
@@ -106,6 +106,6 @@ describe("TypeScript syntax", () => {
   });
 });
 
-it("reports a missing project file", () => {
-  expect(() => extractTypeScript("nowhere/tsconfig.json")).toThrow(/Project file not found/);
+it("reports a missing project file", async () => {
+  await expect(extractTypeScript("nowhere/tsconfig.json")).rejects.toThrow(/Project file not found/);
 });
